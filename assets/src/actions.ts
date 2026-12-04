@@ -57,7 +57,12 @@ export const handleDelegation = async () => {
     try {
         const recorded = await recordDelegation(result.data.network, result.data.transaction)
 
-        if (true === recorded?.success && null != recorded.data?.hash && null != recorded.data?.message) {
+        if (
+            true === recorded?.success &&
+            'string' === typeof recorded.data?.message &&
+            '' !== result.data.transaction &&
+            recorded.data.hash === result.data.transaction
+        ) {
             return recorded
         }
     } catch {
