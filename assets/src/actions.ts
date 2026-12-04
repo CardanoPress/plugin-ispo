@@ -14,6 +14,26 @@ const getDelegation = async () => {
     return response.json()
 }
 
+// Posts what core's saveWalletTx() posts, but keeps the HTTP status that saveWalletTx() drops.
+const recordDelegation = async (network: string, transaction: string) => {
+    const response = await fetch(window.cardanoPress.ajaxUrl, {
+        method: 'POST',
+        body: new URLSearchParams({
+            _wpnonce: window.cardanoPress._nonce,
+            action: 'cardanopress_wallet_transaction',
+            query_network: network,
+            transaction_action: 'delegation',
+            transaction_hash: transaction,
+        }),
+    })
+
+    if (!response.ok) {
+        throw new Error(response.statusText || 'Request failed')
+    }
+
+    return response.json()
+}
+
 export class UnrecordedDelegation extends Error {
     constructor(readonly hash: string) {
         super('Delegation sent but not recorded')
@@ -35,11 +55,16 @@ export const handleDelegation = async () => {
     }
 
     try {
-        return await window.cardanoPress.api.saveWalletTx(result.data.network, 'delegation', result.data.transaction)
+        const recorded = await recordDelegation(result.data.network, result.data.transaction)
+
+        if (true === recorded?.success && null != recorded.data?.hash && null != recorded.data?.message) {
+            return recorded
+        }
     } catch {
-        // The wallet has already submitted the transaction, so it must not be offered again.
-        throw new UnrecordedDelegation(result.data.transaction)
     }
+
+    // The wallet has already submitted the transaction, so Delegate must not offer a second one.
+    throw new UnrecordedDelegation(result.data.transaction)
 }
 
 export const handleTracking = async (stakeAddress: string) => {
