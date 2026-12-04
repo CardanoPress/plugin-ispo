@@ -135,9 +135,13 @@ class Exporter implements HookInterface
                 'code' => 502,
             ],
             'limited' => [
-                'message' => __(
-                    'An epoch has more delegations than the export page limit, so no file was exported.',
-                    'cardanopress-ispo'
+                'message' => sprintf(
+                    /* translators: %s: filter name */
+                    __(
+                        'An epoch passed the export page limit, so no file was exported. Raise it with the %s filter.',
+                        'cardanopress-ispo'
+                    ),
+                    'cp-ispo-max_pagination_pages'
                 ),
                 'code' => 502,
             ],
@@ -186,7 +190,7 @@ class Exporter implements HookInterface
     {
         $blockfrost = new Blockfrost($settings['network']);
         $delegations = [];
-        $maxPages = max(1, (int) apply_filters('cp-ispo-max_pagination_pages', 100));
+        $maxPages = max(1, (int) apply_filters('cp-ispo-max_pagination_pages', 1000));
 
         for ($epoch = $settings['commence']; $epoch <= $settings['conclude']; $epoch++) {
             $page = 1;

@@ -18,6 +18,9 @@ class ExporterTest extends \WP_UnitTestCase
     use LoadDependencies;
     use StubsChain;
 
+    private const LIMITED = 'An epoch passed the export page limit, so no file was exported.'
+        . ' Raise it with the cp-ispo-max_pagination_pages filter.';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -190,12 +193,35 @@ class ExporterTest extends \WP_UnitTestCase
         $this->assertSame(
             [
                 'code' => 502,
-                'message' => 'An epoch has more delegations than the export page limit, so no file was exported.',
+                'message' => self::LIMITED,
                 'output' => '',
             ],
             $this->export()
         );
         $this->assertSame(['400:1', '400:2'], $this->requestedPages());
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function test_export_page_limit_defaults_to_1000_pages(): void
+    {
+        // Every page is full, so only the limit ends the epoch.
+        $this->stubChain(static function (): array {
+            return self::page(0, 100, 1000000);
+        });
+
+        $this->assertSame(
+            [
+                'code' => 502,
+                'message' => self::LIMITED,
+                'output' => '',
+            ],
+            $this->export()
+        );
+        $this->assertCount(1000, $this->chainRequests);
+        $this->assertSame('400:1000', $this->requestedPages()[999]);
     }
 
     /**
