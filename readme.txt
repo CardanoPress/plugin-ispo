@@ -3,7 +3,7 @@ Contributors: pbwebdev, gaft
 Donate link: https://www.paypal.com/donate/?hosted_button_id=T8MR6AMVWWGK8
 Tags: cardano, blockchain, web3, ada, token-gating
 Requires at least: 5.9
-Tested up to: 7.0.99
+Tested up to: 7.1.99
 Stable tag: 1.11.2
 Requires PHP: 7.4
 License: GPLv3
@@ -137,11 +137,12 @@ to the plugins.
 = 1.11.2 =
 - Fix a fatal error when Blockfrost rate limits a request; it is now retried after a short backoff
 - Mask the configured Blockfrost project IDs in request errors
-- The export now stops with an error instead of sending a partial file when a chain data request fails or an epoch has more delegations than the export page limit
+- The export now stops with an error instead of sending a partial file when a chain data request fails or an epoch passes the export page limit
+- Raise the export page limit to 1000 pages per epoch; the `cp-ispo-max_pagination_pages` filter still sets it
 - Only users who can manage options can run the export
 - Reward tracking rejects a stake address that is not text, and stops reading an account's history after 100 pages
 - Show an error and enable the buttons again when a delegation or tracking request fails
-- Once a delegation is sent but cannot be recorded, keep Delegate disabled and tell the user not to delegate again
+- Once the wallet has sent a delegation, keep Delegate disabled on the page and tell the user not to delegate again if the site does not confirm it was recorded
 - Show zero instead of NaN in the rewards calculator when the pool settings are empty, and leave unset start and end dates empty
 - Update the bundled framework to 2.19.0 and the Jetpack autoloader to 6.0.4
 
