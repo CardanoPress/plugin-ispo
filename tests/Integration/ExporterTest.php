@@ -132,7 +132,13 @@ class ExporterTest extends \WP_UnitTestCase
         ];
     }
 
-    /** @dataProvider for_failed_requests */
+    /**
+     * Run apart like the success tests, so a CSV sent before the abort would show in the output.
+     *
+     * @dataProvider for_failed_requests
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
     public function test_failed_request_aborts_the_export(int $status): void
     {
         $this->stubStakes([
@@ -169,6 +175,10 @@ class ExporterTest extends \WP_UnitTestCase
         $this->assertCount(141, explode("\n", trim($response['output'])));
     }
 
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
     public function test_reaching_the_page_limit_aborts_the_export(): void
     {
         add_filter('cp-ispo-max_pagination_pages', static fn (): int => 2);
@@ -188,6 +198,10 @@ class ExporterTest extends \WP_UnitTestCase
         $this->assertSame(['400:1', '400:2'], $this->requestedPages());
     }
 
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
     public function test_other_failure_aborts_the_export(): void
     {
         add_filter('cp-ispo-export_csv_data', static function (array $data): array {
