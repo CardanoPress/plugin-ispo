@@ -140,7 +140,7 @@ to the plugins.
 - The export now stops with an error instead of sending a partial file when a chain data request fails or an epoch passes the export page limit
 - Add an export page limit of 1000 pages per epoch; the new `cp-ispo-max_pagination_pages` filter sets it and reward tracking's 100-page limit
 - Only users who can manage options can run the export
-- Reward tracking rejects a stake address that is not text, and stops reading an account's history after 100 pages
+- Reward tracking answers unexpected input with an error message, and stops reading an account's history after 100 pages
 - Show an error and enable the buttons again when a delegation or tracking request fails
 - Once the wallet has sent a delegation, keep Delegate disabled on the page and tell the user not to delegate again if the site does not confirm it was recorded
 - Show zero instead of NaN in the rewards calculator when the pool settings are empty, and leave unset start and end dates empty
