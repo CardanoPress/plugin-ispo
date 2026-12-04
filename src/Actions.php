@@ -131,8 +131,6 @@ class Actions implements HookInterface
 
         if (null === $stakeAddress || '' === $stakeAddress || ! Application::getInstance()->isReady()) {
             wp_send_json_error(self::getAjaxMessage('somethingWrong'));
-
-            return;
         }
 
         $stakeAddress = $this->filterStakeAddress($stakeAddress);
