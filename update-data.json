@@ -1,14 +1,14 @@
 {
-  "new_version"    : "1.11.1",
+  "new_version"    : "1.11.2",
   "homepage"       : "https://wordpress.org/plugins/cardanopress-ispo/",
   "download_link"  : "https://downloads.wordpress.org/plugin/cardanopress-ispo.zip",
-  "last_updated"   : "2026-11-23",
+  "last_updated"   : "2026-12-04",
   "author"         : "Gene Alyson Fortunado Torcende",
   "author_profile" : "https://cardanopress.io",
   "requires"       : "5.9.0",
-  "tested"         : "7.0.99",
+  "tested"         : "7.1.99",
   "requires_php"   : "7.4",
-  "upgrade_notice" : "Please do the update now to seamlessly use the official WordPress Plugin Directory version",
+  "upgrade_notice" : "Fixes a fatal error when Blockfrost rate limits a request, and the export no longer sends partial files. The next major version of CardanoPress - ISPO requires PHP 8.2 or higher; update PHP before updating to it.",
   "sections"       : {
     "description"  : "<p>The CardanoPress ISPO plugin allows any project to run their own Initial Stake Pool Offering (ISPO); comes with a dashboard calculator layout and a delegation mechanism within a few clicks.</p>"
   }

@@ -32,6 +32,10 @@ class Actions implements HookInterface
             'script' => [
                 'delegating' => __('Processing...', 'cardanopress-ispo'),
                 'tracking' => __('Tracking...', 'cardanopress-ispo'),
+                'unrecorded' => __(
+                    'Your delegation was sent but not recorded. Do not delegate again; contact the site administrator.',
+                    'cardanopress-ispo'
+                ),
             ],
             'ajax' => [
                 'somethingWrong' => __('Something is wrong. Please try again', 'cardanopress-ispo'),
@@ -127,11 +131,13 @@ class Actions implements HookInterface
     {
         check_ajax_referer('cardanopress-actions');
 
-        if (empty($_POST['stakeAddress']) || ! Application::getInstance()->isReady()) {
+        $stakeAddress = InputHelper::sanitizePostString('stakeAddress');
+
+        if (null === $stakeAddress || '' === $stakeAddress || ! Application::getInstance()->isReady()) {
             wp_send_json_error(self::getAjaxMessage('somethingWrong'));
         }
 
-        $stakeAddress = $this->filterStakeAddress($_POST['stakeAddress']);
+        $stakeAddress = $this->filterStakeAddress($stakeAddress);
 
         if ('' === $stakeAddress) {
             wp_send_json_error(self::getErrorMessage('invalidAddress'));
