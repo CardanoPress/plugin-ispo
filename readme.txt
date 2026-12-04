@@ -138,7 +138,7 @@ to the plugins.
 - Fix a fatal error when Blockfrost rate limits a request; it is now retried after a short backoff
 - Mask the configured Blockfrost project IDs in request errors
 - The export now stops with an error instead of sending a partial file when a chain data request fails or an epoch passes the export page limit
-- Raise the export page limit to 1000 pages per epoch; the `cp-ispo-max_pagination_pages` filter still sets it
+- Add an export page limit of 1000 pages per epoch; the new `cp-ispo-max_pagination_pages` filter sets it and reward tracking's 100-page limit
 - Only users who can manage options can run the export
 - Reward tracking rejects a stake address that is not text, and stops reading an account's history after 100 pages
 - Show an error and enable the buttons again when a delegation or tracking request fails
