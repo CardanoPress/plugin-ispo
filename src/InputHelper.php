@@ -2,7 +2,7 @@
 
 /**
  * @package ThemePlate
- * @since   1.12.0
+ * @since   1.11.2
  */
 
 namespace PBWebDev\CardanoPress\ISPO;
