@@ -1,8 +1,9 @@
-import { handleDelegation, handleTracking } from './actions'
+import { handleDelegation, handleTracking, UnrecordedDelegation } from './actions'
 
 const cardanoPressISPOMessages = window.cardanoPressISPOMessages || {
     delegating: '',
     tracking: '',
+    unrecorded: '',
 }
 
 window.addEventListener('alpine:init', () => {
@@ -79,10 +80,17 @@ window.addEventListener('alpine:init', () => {
                 }
             } catch (error) {
                 window.cardanoPress.api.removeNotice('ispo-delegation')
-                window.cardanoPress.api.addNotice({
-                    type: 'error',
-                    text: error instanceof Error ? error.message : 'Request failed',
-                })
+
+                if (error instanceof UnrecordedDelegation) {
+                    this.transactionHash = error.hash
+
+                    window.cardanoPress.api.addNotice({ type: 'warning', text: cardanoPressISPOMessages.unrecorded })
+                } else {
+                    window.cardanoPress.api.addNotice({
+                        type: 'error',
+                        text: error instanceof Error ? error.message : 'Request failed',
+                    })
+                }
             } finally {
                 this.isProcessing = false
             }

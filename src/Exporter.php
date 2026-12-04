@@ -8,6 +8,8 @@
 namespace PBWebDev\CardanoPress\ISPO;
 
 use Exception;
+use OverflowException;
+use UnexpectedValueException;
 use CardanoPress\Dependencies\Psr\Log\LoggerInterface;
 use CardanoPress\Interfaces\HookInterface;
 use CardanoPress\ISPO\Dependencies\League\Csv\Writer;
@@ -74,25 +76,36 @@ class Exporter implements HookInterface
             $this->dieHandler('unknown');
         }
 
+        $index = array_search($pool, Manager::getPoolIDs(), true);
+
+        if (false === $index) {
+            $this->dieHandler('unknown');
+        }
+
+        $settings = Manager::getSettings((int) $index);
+        $result = 'success';
+
+        // Pick the outcome here and end the request after the try, so wp_die() is never caught by it.
         try {
             $csv = Writer::createFromStream(tmpfile());
-            $index = array_search($pool, Manager::getPoolIDs(), true);
-
-            if (false === $index) {
-                $this->dieHandler('unknown');
-            }
-
-            $settings = Manager::getSettings((int) $index);
 
             $this->log(__METHOD__ . ' ' . $pool);
             $csv->insertOne(array_keys($this->prepareHolder($settings)));
             $csv->insertAll($this->getData($settings));
             $csv->output(date('Y-m-d-H-i') . '-data.csv');
+        } catch (UnexpectedValueException $exception) {
+            $result = 'unavailable';
+        } catch (OverflowException $exception) {
+            $result = 'limited';
         } catch (Exception $exception) {
+            $result = 'failed';
+        }
+
+        if (isset($exception)) {
             $this->log($exception->getMessage());
         }
 
-        $this->dieHandler('success');
+        $this->dieHandler($result);
     }
 
     protected function dieHandler(string $type): void
@@ -113,6 +126,28 @@ class Exporter implements HookInterface
             'unready' => [
                 'message' => __('Application not ready to process', 'cardanopress-ispo'),
                 'code' => 409,
+            ],
+            'unavailable' => [
+                'message' => __(
+                    'Could not read the chain data, so no file was exported. Please try again later.',
+                    'cardanopress-ispo'
+                ),
+                'code' => 502,
+            ],
+            'limited' => [
+                'message' => sprintf(
+                    /* translators: %s: filter name */
+                    __(
+                        'An epoch passed the export page limit, so no file was exported. Raise it with the %s filter.',
+                        'cardanopress-ispo'
+                    ),
+                    'cp-ispo-max_pagination_pages'
+                ),
+                'code' => 502,
+            ],
+            'failed' => [
+                'message' => __('The export failed, so no file was exported. Please try again.', 'cardanopress-ispo'),
+                'code' => 500,
             ],
         ];
 
@@ -155,7 +190,7 @@ class Exporter implements HookInterface
     {
         $blockfrost = new Blockfrost($settings['network']);
         $delegations = [];
-        $maxPages = max(1, (int) apply_filters('cp-ispo-max_pagination_pages', 100));
+        $maxPages = max(1, (int) apply_filters('cp-ispo-max_pagination_pages', 1000));
 
         for ($epoch = $settings['commence']; $epoch <= $settings['conclude']; $epoch++) {
             $page = 1;
@@ -163,12 +198,10 @@ class Exporter implements HookInterface
 
             do {
                 if ($page > $maxPages) {
-                    $this->log(
+                    throw new OverflowException(
                         __METHOD__ . ' pagination cap reached: epoch=' . $epoch
                         . ' pool=' . $settings['pool_id'] . ' maxPages=' . $maxPages
                     );
-
-                    break;
                 }
 
                 $response = $this->requestData($blockfrost, $settings['pool_id'], $epoch, $page);
@@ -199,13 +232,28 @@ class Exporter implements HookInterface
         return apply_filters('cp-ispo-export_csv_data', $delegations, $settings);
     }
 
-    /** @return DelegationStructure[]|array{} */
+    /**
+     * A 404 is an empty page; any other failed request ends the export, so no partial file is sent.
+     *
+     * @return DelegationStructure[]|array{}
+     * @throws UnexpectedValueException
+     */
     protected function requestData(Blockfrost $blockfrost, string $pool_id, int $epoch, int $page): array
     {
         $this->log(__METHOD__ . ' epoch ' . $epoch . ' page #' . $page);
 
         $response = $blockfrost->request('epochs/' . $epoch . '/stakes/' . $pool_id, compact('page'));
 
-        return 200 === $response['status_code'] ? $response['data'] : [];
+        if (200 === $response['status_code']) {
+            return $response['data'];
+        }
+
+        if (404 === $response['status_code']) {
+            return [];
+        }
+
+        throw new UnexpectedValueException(
+            __METHOD__ . ' HTTP ' . $response['status_code'] . ' for epoch ' . $epoch . ' page #' . $page
+        );
     }
 }

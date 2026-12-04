@@ -11,40 +11,40 @@ class ComposerStaticInit2a3b5132fba7e0e1aec0b82600175b5b
     );
 
     public static $prefixLengthsPsr4 = array (
-        'P' => 
+        'P' =>
         array (
             'PBWebDev\\CardanoPress\\ISPO\\' => 27,
         ),
-        'C' => 
+        'C' =>
         array (
             'CardanoPress\\ISPO\\Dependencies\\' => 31,
             'CardanoPress\\Dependencies\\' => 26,
             'CardanoPress\\' => 13,
         ),
-        'A' => 
+        'A' =>
         array (
             'Automattic\\Jetpack\\Autoloader\\' => 30,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'PBWebDev\\CardanoPress\\ISPO\\' => 
+        'PBWebDev\\CardanoPress\\ISPO\\' =>
         array (
             0 => __DIR__ . '/../..' . '/../src',
         ),
-        'CardanoPress\\ISPO\\Dependencies\\' => 
+        'CardanoPress\\ISPO\\Dependencies\\' =>
         array (
             0 => __DIR__ . '/../..' . '/',
         ),
-        'CardanoPress\\Dependencies\\' => 
+        'CardanoPress\\Dependencies\\' =>
         array (
             0 => __DIR__ . '/..' . '/cardanopress/framework/dependencies',
         ),
-        'CardanoPress\\' => 
+        'CardanoPress\\' =>
         array (
             0 => __DIR__ . '/..' . '/cardanopress/framework/src',
         ),
-        'Automattic\\Jetpack\\Autoloader\\' => 
+        'Automattic\\Jetpack\\Autoloader\\' =>
         array (
             0 => __DIR__ . '/..' . '/automattic/jetpack-autoloader/src',
         ),
@@ -87,13 +87,16 @@ class ComposerStaticInit2a3b5132fba7e0e1aec0b82600175b5b
         'CardanoPress\\Dependencies\\GuzzleHttp\\Handler\\CurlVersion' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Handler/CurlVersion.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Handler\\EasyHandle' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Handler/EasyHandle.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Handler\\HeaderProcessor' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Handler/HeaderProcessor.php',
+        'CardanoPress\\Dependencies\\GuzzleHttp\\Handler\\HostValidator' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Handler/HostValidator.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Handler\\MockHandler' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Handler/MockHandler.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Handler\\Proxy' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Handler/Proxy.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Handler\\ProxyEnvironment' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Handler/ProxyEnvironment.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Handler\\StreamHandler' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Handler/StreamHandler.php',
+        'CardanoPress\\Dependencies\\GuzzleHttp\\Handler\\TlsVersion' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Handler/TlsVersion.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\MessageFormatter' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/MessageFormatter.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\MessageFormatterInterface' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/MessageFormatterInterface.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Middleware' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Middleware.php',
+        'CardanoPress\\Dependencies\\GuzzleHttp\\Multiplexing' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Multiplexing.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Pool' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Pool.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\PrepareBodyMiddleware' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/PrepareBodyMiddleware.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Promise\\AggregateException' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Promise/AggregateException.php',
@@ -109,6 +112,7 @@ class ComposerStaticInit2a3b5132fba7e0e1aec0b82600175b5b
         'CardanoPress\\Dependencies\\GuzzleHttp\\Promise\\PromisorInterface' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Promise/PromisorInterface.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Promise\\RejectedPromise' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Promise/RejectedPromise.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Promise\\RejectionException' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Promise/RejectionException.php',
+        'CardanoPress\\Dependencies\\GuzzleHttp\\Promise\\State' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Promise/State.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Promise\\TaskQueue' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Promise/TaskQueue.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Promise\\TaskQueueInterface' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Promise/TaskQueueInterface.php',
         'CardanoPress\\Dependencies\\GuzzleHttp\\Promise\\Utils' => __DIR__ . '/..' . '/cardanopress/framework/dependencies/GuzzleHttp/Promise/Utils.php',
@@ -446,6 +450,7 @@ class ComposerStaticInit2a3b5132fba7e0e1aec0b82600175b5b
         'PBWebDev\\CardanoPress\\ISPO\\Application' => __DIR__ . '/../..' . '/../src/Application.php',
         'PBWebDev\\CardanoPress\\ISPO\\Component' => __DIR__ . '/../..' . '/../src/Component.php',
         'PBWebDev\\CardanoPress\\ISPO\\Exporter' => __DIR__ . '/../..' . '/../src/Exporter.php',
+        'PBWebDev\\CardanoPress\\ISPO\\InputHelper' => __DIR__ . '/../..' . '/../src/InputHelper.php',
         'PBWebDev\\CardanoPress\\ISPO\\Installer' => __DIR__ . '/../..' . '/../src/Installer.php',
         'PBWebDev\\CardanoPress\\ISPO\\Manager' => __DIR__ . '/../..' . '/../src/Manager.php',
         'PBWebDev\\CardanoPress\\ISPO\\Manifest' => __DIR__ . '/../..' . '/../src/Manifest.php',
