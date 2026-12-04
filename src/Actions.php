@@ -32,6 +32,10 @@ class Actions implements HookInterface
             'script' => [
                 'delegating' => __('Processing...', 'cardanopress-ispo'),
                 'tracking' => __('Tracking...', 'cardanopress-ispo'),
+                'unrecorded' => __(
+                    'Your delegation was sent but not recorded. Do not delegate again; contact the site administrator.',
+                    'cardanopress-ispo'
+                ),
             ],
             'ajax' => [
                 'somethingWrong' => __('Something is wrong. Please try again', 'cardanopress-ispo'),

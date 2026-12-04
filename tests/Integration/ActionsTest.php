@@ -8,6 +8,7 @@ namespace Tests\Integration;
 
 use PBWebDev\CardanoPress\ISPO\Actions;
 use PBWebDev\CardanoPress\ISPO\Application;
+use PBWebDev\CardanoPress\ISPO\Manifest;
 use Tests\LoadDependencies;
 
 class ActionsTest extends \WP_UnitTestCase
@@ -54,6 +55,23 @@ class ActionsTest extends \WP_UnitTestCase
 
         $actions = new Actions();
         $actions->getStakeRewards();
+    }
+
+    public function test_localized_messages_include_the_unrecorded_delegation_message(): void
+    {
+        $handle = Manifest::HANDLE_PREFIX . 'script';
+
+        wp_register_script($handle, 'script.js', [], '1', true);
+        (new Actions())->localizeMessages();
+
+        $this->assertSame(
+            'var cardanoPressISPOMessages = {"delegating":"Processing...","tracking":"Tracking...",'
+            . '"unrecorded":"Your delegation was sent but not recorded. '
+            . 'Do not delegate again; contact the site administrator."};',
+            wp_scripts()->get_data($handle, 'data')
+        );
+
+        wp_deregister_script($handle);
     }
 
     /** @return array<string, array{0: mixed, 1: array<string, mixed>}> */

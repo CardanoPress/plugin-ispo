@@ -14,6 +14,12 @@ const getDelegation = async () => {
     return response.json()
 }
 
+export class UnrecordedDelegation extends Error {
+    constructor(readonly hash: string) {
+        super('Delegation sent but not recorded')
+    }
+}
+
 export const handleDelegation = async () => {
     const response = await getDelegation()
 
@@ -24,11 +30,16 @@ export const handleDelegation = async () => {
     const poolId = response.data
     const result = await window.cardanoPress.wallet.delegationTx(poolId)
 
-    if (result.success) {
-        return await window.cardanoPress.api.saveWalletTx(result.data.network, 'delegation', result.data.transaction)
+    if (!result.success) {
+        return result
     }
 
-    return result
+    try {
+        return await window.cardanoPress.api.saveWalletTx(result.data.network, 'delegation', result.data.transaction)
+    } catch {
+        // The wallet has already submitted the transaction, so it must not be offered again.
+        throw new UnrecordedDelegation(result.data.transaction)
+    }
 }
 
 export const handleTracking = async (stakeAddress: string) => {
