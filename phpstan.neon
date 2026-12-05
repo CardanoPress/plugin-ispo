@@ -12,6 +12,6 @@ parameters:
     - .cache/wordpress
     - .cache/wordpress-tests-lib
     - dependencies
-    - ../cardanopress
+    - .cache/cardanopress
   dynamicConstantNames:
     - CP_ISPO_FILE
