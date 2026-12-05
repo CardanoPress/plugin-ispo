@@ -21,7 +21,7 @@ trait StubsChain
     /** @param callable(string, array<string, mixed>): array{status_code: int, data: mixed} $responder */
     protected function stubChain(callable $responder): void
     {
-        require_once dirname(__DIR__, 2) . '/cardanopress/src/Blockfrost.php';
+        require_once dirname(__DIR__) . '/.cache/cardanopress/src/Blockfrost.php';
 
         $this->chainRequests = [];
         $recorder = function (string $endpoint, array $query) use ($responder): array {
