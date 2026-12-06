@@ -6,7 +6,8 @@
     "optimize-autoloader": true,
     "sort-packages": true,
     "allow-plugins": {
-      "automattic/jetpack-autoloader": true
+      "automattic/jetpack-autoloader": true,
+      "cweagans/composer-patches": true
     }
   },
   "minimum-stability": "stable",
@@ -17,6 +18,9 @@
     "automattic/jetpack-autoloader": "^6.0",
     "cardanopress/framework": "^2.19.0",
     "league/csv": "^9.8"
+  },
+  "require-dev": {
+    "cweagans/composer-patches": "^1.7"
   },
   "autoload": {
     "psr-4": {
@@ -34,12 +38,18 @@
         "automattic/jetpack-autoloader",
         "cardanopress/framework"
       ]
+    },
+    "composer-exit-on-patch-failure": true,
+    "patches": {
+      "league/csv": {
+        "Declare implicitly nullable parameters explicitly nullable": "patches/league-csv-explicit-nullable-parameters.patch"
+      }
     }
   },
   "scripts": {
     "action-prefix": [
       "../vendor/bin/mozart compose",
-      "composer dump-autoload --classmap-authoritative",
+      "composer dump-autoload --classmap-authoritative --no-dev",
       "composer -d .. run index.php"
     ],
     "post-install-cmd": "@action-prefix",
