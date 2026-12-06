@@ -4201,16 +4201,16 @@
         },
         {
             "name": "themeplate/tester",
-            "version": "v2.6.0",
+            "version": "v2.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ThemePlate/Tester.git",
-                "reference": "6de3884ecd81114c8aac14b85aac140062ab45cc"
+                "reference": "1a2ee39e85d8bc5d6c9bcc3435d29fc59f361493"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ThemePlate/Tester/zipball/6de3884ecd81114c8aac14b85aac140062ab45cc",
-                "reference": "6de3884ecd81114c8aac14b85aac140062ab45cc",
+                "url": "https://api.github.com/repos/ThemePlate/Tester/zipball/1a2ee39e85d8bc5d6c9bcc3435d29fc59f361493",
+                "reference": "1a2ee39e85d8bc5d6c9bcc3435d29fc59f361493",
                 "shasum": ""
             },
             "require": {
@@ -4250,9 +4250,9 @@
             "description": "Common for all packages",
             "support": {
                 "issues": "https://github.com/ThemePlate/Tester/issues",
-                "source": "https://github.com/ThemePlate/Tester/tree/v2.6.0"
+                "source": "https://github.com/ThemePlate/Tester/tree/v2.7.0"
             },
-            "time": "2025-04-14T14:06:50+00:00"
+            "time": "2026-07-29T00:28:15+00:00"
         },
         {
             "name": "theseer/tokenizer",
