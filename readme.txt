@@ -136,8 +136,8 @@ to the plugins.
 
 = 1.11.3 =
 - Fix PHP 8.4 deprecation notices from the bundled CSV library, which could corrupt exports
-- Update the bundled framework
-- Update package and dependencies
+- Fix a PHP warning on the settings page; saving now shows the standard "Settings saved." notice, or what went wrong
+- Update the bundled framework to 2.19.1
 
 = 1.11.2 =
 - Fix a fatal error when Blockfrost rate limits a request; it is now retried after a short backoff
