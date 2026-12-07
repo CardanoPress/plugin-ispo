@@ -12,8 +12,8 @@ class ManagerTest extends TestCase
     {
         parent::setUp();
 
-        require_once dirname(__DIR__, 3) . '/cardanopress/dependencies/vendor/autoload_packages.php';
-        require_once dirname(__DIR__, 3) . '/cardanopress/src/Blockfrost.php';
+        require_once dirname(__DIR__, 2) . '/.cache/cardanopress/dependencies/vendor/autoload_packages.php';
+        require_once dirname(__DIR__, 2) . '/.cache/cardanopress/src/Blockfrost.php';
 
         if (! defined('CP_ISPO_FILE')) {
             define('CP_ISPO_FILE', dirname(__DIR__, 2) . '/cardanopress-ispo.php');

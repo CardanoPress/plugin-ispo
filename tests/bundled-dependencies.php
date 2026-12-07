@@ -76,7 +76,7 @@ function is_multisite(): bool
 require $root . '/dependencies/vendor/autoload_packages.php';
 
 $failures = [];
-$expectedFramework = 'v2.19.0';
+$expectedFramework = 'v2.19.1';
 $lock = json_decode((string) file_get_contents($root . '/dependencies/composer.lock'), true);
 $lockedFramework = '';
 
