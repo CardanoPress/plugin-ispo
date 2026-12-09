@@ -33,7 +33,7 @@ class Installer extends AbstractInstaller
 
     public function noticeApplicationNotReady(): void
     {
-        if (! empty(Manager::getPoolIDs())) {
+        if (! empty(array_filter(Manager::getPoolIDs()))) {
             return;
         }
 

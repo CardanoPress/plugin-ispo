@@ -120,7 +120,7 @@ class PoolManager
         Blockfrost::useProjectIds($keys['mainnet'] ?? '', $keys['testnet'] ?? '');
 
         foreach ((array) $application->option('settings') as $setting) {
-            $poolId = $setting['pool_id'];
+            $poolId = $setting['pool_id'] ?? '';
             $queryNetwork = $setting['network'] ?? 'mainnet';
 
             if (empty($poolId)) {
