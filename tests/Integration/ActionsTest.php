@@ -112,11 +112,6 @@ class ActionsTest extends \WP_UnitTestCase
     public function test_getStakeRewards_responds_to_the_posted_address($input, array $expected): void
     {
         $userId = self::factory()->user->create();
-
-        if ($userId instanceof \WP_Error) {
-            $this->fail($userId->get_error_message());
-        }
-
         update_user_meta($userId, 'cardanopress_connected_stake', 'stake_test1uqconnected');
         update_user_meta($userId, 'cp_ispo_calculated_rewards', 12.5);
         wp_set_current_user($userId);

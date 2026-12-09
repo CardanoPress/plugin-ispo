@@ -213,11 +213,6 @@ class EmptyPoolIdTest extends \WP_UnitTestCase
         $this->bootAndRunInit();
 
         $pageId = self::factory()->post->create(['post_type' => 'page']);
-
-        if ($pageId instanceof \WP_Error) {
-            $this->fail($pageId->get_error_message());
-        }
-
         $GLOBALS['post'] = get_post($pageId);
 
         $this->assertSame('', get_post_meta($pageId, Admin::OPTION_KEY . '_pool_id', true));
