@@ -54,7 +54,11 @@ class ManagerTest extends TestCase
         );
 
         $reflection = new \ReflectionMethod(Manager::class, 'calculateRewards');
-        $reflection->setAccessible(true);
+
+        if (PHP_VERSION_ID < 80100) {
+            $reflection->setAccessible(true);
+        }
+
         $reflection->invoke(null, $blockfrost, 'stake1test');
 
         $this->assertSame(1, $requestCount);
