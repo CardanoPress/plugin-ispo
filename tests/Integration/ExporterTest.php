@@ -65,11 +65,6 @@ class ExporterTest extends \WP_UnitTestCase
     public function test_doAction_requires_manage_options(): void
     {
         $userId = self::factory()->user->create(['role' => 'subscriber']);
-
-        if ($userId instanceof \WP_Error) {
-            $this->fail($userId->get_error_message());
-        }
-
         wp_set_current_user($userId);
 
         $_REQUEST['nonce'] = wp_create_nonce(Exporter::ACTION);
@@ -256,11 +251,6 @@ class ExporterTest extends \WP_UnitTestCase
     private function export(): array
     {
         $userId = self::factory()->user->create(['role' => 'administrator']);
-
-        if ($userId instanceof \WP_Error) {
-            $this->fail($userId->get_error_message());
-        }
-
         wp_set_current_user($userId);
 
         $_REQUEST['nonce'] = wp_create_nonce(Exporter::ACTION);

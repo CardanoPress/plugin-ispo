@@ -43,7 +43,10 @@ class Manager
         $settings = Application::getInstance()->option('settings');
 
         if (null === $index) {
-            return $settings ?: self::DATA_STRUCTURE;
+            // The settings page drops empty values, so a row saved without a Bech32 ID has no pool_id key.
+            return $settings ? array_map(static function (array $setting): array {
+                return $setting + self::DATA_STRUCTURE;
+            }, $settings) : self::DATA_STRUCTURE;
         }
 
         return $settings[$index] ?: self::DATA_STRUCTURE;

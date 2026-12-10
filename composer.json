@@ -54,7 +54,7 @@
   },
   "require-dev": {
     "coenjacobs/mozart": "^0.7.1",
-    "themeplate/tester": "^2.1",
+    "themeplate/tester": "^2.7",
     "wpackagist-plugin/cardanopress": ">=1.36.5"
   },
   "autoload": {
@@ -76,7 +76,7 @@
   },
   "scripts": {
     "index.php": "themeplate index.php",
-    "setup": "themeplate setup --wp-version=7.1.5",
+    "setup": "themeplate setup --wp-version=7.2.0",
     "analyse": "themeplate analyse",
     "lint": "themeplate lint",
     "fix": "themeplate fix",

@@ -147,15 +147,18 @@ class Admin extends AbstractAdmin
 
     public function exportSettings(): void
     {
+        $settings = array_filter(Manager::getSettings(), function ($setting) {
+            return ! empty($setting['pool_id']);
+        });
         $fields = array_combine(
-            Manager::getPoolIDs(),
+            array_column($settings, 'pool_id'),
             array_map(function ($setting) {
                 return [
                     'title' => $setting['pool_id'],
                     'type' => 'html',
                     'default' => Exporter::actionButton($setting['network'], $setting['pool_id']),
                 ];
-            }, Manager::getSettings())
+            }, $settings)
         );
 
         $this->optionFields(__('Export Data', 'cardanopress-ispo'), [
@@ -167,6 +170,7 @@ class Admin extends AbstractAdmin
 
     public function dashboardSettings(): void
     {
+        $poolIds = array_filter(Manager::getPoolIDs());
         $postMeta = new PostMeta(__('ISPO Settings', 'cardanopress-ispo'), [
             'data_prefix' => self::OPTION_KEY . '_',
             'show_on' => [
@@ -179,7 +183,7 @@ class Admin extends AbstractAdmin
             'pool_id' => [
                 'title' => __('Showcase Pool', 'cardanopress-ispo'),
                 'type' => 'select',
-                'options' => array_combine(Manager::getPoolIDs(), Manager::getPoolIDs()),
+                'options' => array_combine($poolIds, $poolIds),
             ],
         ]);
         $postMeta->location('page');
