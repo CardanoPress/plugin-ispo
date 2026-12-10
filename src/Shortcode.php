@@ -21,6 +21,8 @@ class Shortcode extends AbstractShortcode
     {
         $this->application = Application::getInstance();
         $this->component = new Component(false);
+
+        $this->setTemplates($this->application->getTemplates());
     }
 
     public function setupHooks(): void

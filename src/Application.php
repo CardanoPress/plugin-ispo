@@ -8,6 +8,7 @@
 namespace PBWebDev\CardanoPress\ISPO;
 
 use CardanoPress\Foundation\AbstractApplication;
+use CardanoPress\Interfaces\TemplatesInterface;
 use CardanoPress\Traits\Configurable;
 use CardanoPress\Traits\Enqueueable;
 use CardanoPress\Traits\Instantiable;
@@ -54,6 +55,11 @@ class Application extends AbstractApplication
 
         (new Actions())->setupHooks();
         (new Shortcode())->setupHooks();
+    }
+
+    public function getTemplates(): TemplatesInterface
+    {
+        return $this->templates;
     }
 
     public function isReady(): bool
