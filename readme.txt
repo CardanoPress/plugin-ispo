@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/donate/?hosted_button_id=T8MR6AMVWWGK8
 Tags: cardano, blockchain, web3, ada, token-gating
 Requires at least: 5.9
 Tested up to: 7.2.99
-Stable tag: 1.11.4
+Stable tag: 1.11.5
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/licenses.html
@@ -133,6 +133,15 @@ This plugin does not collect or process any personal user data unless you expres
 == Changelog ==
 You can follow our [GitHub release](https://github.com/CardanoPress/plugin-ispo/releases) for full details on updates
 to the plugins.
+
+= 1.11.5 =
+- Fix a fatal error on the ISPO Dashboard and Countdown pages when no pool is set up
+- Fix the ISPO rewards staying on the earlier user after a plugin signs a user in or out later in the same request
+- Fix the ISPO template shortcode rendering nothing since 1.10.2
+- Fix a fatal error on sites running CardanoPress 1.12.0 to 1.28.0
+- Stop admin-ajax requests without an action from logging PHP warnings
+- Update the bundled CardanoPress framework to 2.19.4 (Guzzle 7.18.0)
+- Update package and dependencies
 
 = 1.11.4 =
 - Let other CardanoPress plugins find the bundled framework in ISPO on a cold start
