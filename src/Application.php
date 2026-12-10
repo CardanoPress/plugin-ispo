@@ -88,7 +88,7 @@ class Application extends AbstractApplication
 
         $showcase = get_post_meta((int) get_the_ID(), Admin::OPTION_KEY . '_pool_id', true) ?: array_key_first($data);
 
-        return $data[$showcase] ?: PoolManager::DATA_STRUCTURE;
+        return array_merge(PoolManager::DATA_STRUCTURE, $data[(string) $showcase] ?? []);
     }
 
     /** @return mixed */

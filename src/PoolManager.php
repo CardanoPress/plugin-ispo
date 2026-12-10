@@ -95,23 +95,25 @@ class PoolManager
         $tasks->report($logger);
     }
 
-    /** @return ?array<string, DataStructure> */
-    public function getData(): ?array
+    /** @return array<string, DataStructure> */
+    public function getData(): array
     {
-        return $this->cache->remember(
+        $data = $this->cache->remember(
             self::IDENTIFIER . '-pool-data',
             [self::class, 'updateData'],
             self::EXPIRATION * MINUTE_IN_SECONDS
         );
+
+        return is_array($data) ? $data : [];
     }
 
-    /** @return ?array<string, DataStructure> */
-    public static function updateData(): ?array
+    /** @return array<string, DataStructure> */
+    public static function updateData(): array
     {
         $application = Application::getInstance();
 
         if (! $application->isReady()) {
-            return null;
+            return [];
         }
 
         $poolData = [];
@@ -137,10 +139,6 @@ class PoolManager
             $information = $blockfrost->getPoolInfo($poolId);
             $metaData = $blockfrost->getPoolDetails($poolId);
             $poolData[$poolId] = array_merge($information, $metaData);
-        }
-
-        if (empty($poolData)) {
-            return null;
         }
 
         /** @var array<string, DataStructure> */

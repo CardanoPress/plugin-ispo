@@ -63,7 +63,8 @@ class Component extends AbstractComponent
 
     public function allocatedTokens(): string
     {
-        $value = number_format($this->application->option('allocated_tokens'));
+        $tokens = $this->application->option('allocated_tokens');
+        $value = is_numeric($tokens) ? number_format((float) $tokens) : '';
 
         return $this->printOrReturn($value);
     }
