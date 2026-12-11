@@ -90,6 +90,11 @@ class Manager
                 }
 
                 $settings = self::getSettings((int) $index);
+
+                if (! self::hasRewardsEpochs($settings)) {
+                    continue;
+                }
+
                 $ration = $settings['ration'];
                 $multiplier = $settings['multiplier'];
                 $commence = $settings['commence'];
@@ -130,7 +135,7 @@ class Manager
                 $settings = self::getSettings((int) $index);
                 $ration = $settings['ration'];
                 $multiplier = $settings['multiplier'];
-                $conclude = $settings['conclude'];
+                $conclude = self::hasRewardsEpochs($settings) ? $settings['conclude'] : 0;
             }
         }
 
@@ -182,5 +187,16 @@ class Manager
             $rewards,
             compact('ration', 'multiplier', 'stakeAddress')
         );
+    }
+
+    /**
+     * A pool with a blank commence or conclude epoch has no rewards epochs. The settings page saves a cleared epoch
+     * without its key, and a row migrated from before 1.3.0 may hold null.
+     *
+     * @param array<string, mixed> $settings
+     */
+    public static function hasRewardsEpochs(array $settings): bool
+    {
+        return is_numeric($settings['commence'] ?? null) && is_numeric($settings['conclude'] ?? null);
     }
 }
