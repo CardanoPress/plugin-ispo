@@ -29,10 +29,22 @@ cardanoPress()->compatibleHeader();
                         tokens to the delegates of the project.
                     </p>
                     <p>Delegate your Cardano wallet to earn your rewards.</p>
-                    <p>
-                        Starts: <?php cpISPO()->component()->commenceUTC(); ?> UTC
-                        | Ends: <?php cpISPO()->component()->concludeUTC(); ?> UTC
-                    </p>
+                    <?php
+                    $schedule = [];
+                    $commence = cpISPO()->component(false)->commenceUTC();
+                    $conclude = cpISPO()->component(false)->concludeUTC();
+
+                    if ('' !== $commence) {
+                        $schedule[] = 'Starts: ' . $commence . ' UTC';
+                    }
+
+                    if ('' !== $conclude) {
+                        $schedule[] = 'Ends: ' . $conclude . ' UTC';
+                    }
+                    ?>
+                    <?php if ([] !== $schedule) : ?>
+                        <p><?php echo esc_html(implode(' | ', $schedule)); ?></p>
+                    <?php endif; ?>
                     <p>Allocated Tokens: <?php cpISPO()->component()->allocatedTokens(); ?></p>
                     <a class="btn btn-primary" href="#calculator">Calculate Rewards</a>
                     <a class="btn btn-secondary" href="#pool-delegate">Delegate</a>
