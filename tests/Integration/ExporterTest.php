@@ -104,6 +104,33 @@ class ExporterTest extends \WP_UnitTestCase
      * @runInSeparateProcess
      * @preserveGlobalState disabled
      */
+    public function test_export_pays_a_missing_ratio_and_multiplier_at_their_defaults(): void
+    {
+        update_option(Admin::OPTION_KEY, [
+            'settings' => [
+                [
+                    'pool_id' => 'pool1test',
+                    'network' => 'testnet',
+                    'commence' => 400,
+                    'conclude' => 401,
+                ],
+            ],
+        ]);
+        $this->stubStakes([
+            400 => [self::page(0, 100, 1000000), self::page(100, 2, 3000000)],
+            401 => [self::page(0, 1, 2000000)],
+        ]);
+
+        $this->assertSame(
+            ['code' => 200, 'message' => '', 'output' => $this->fixture('export-complete.csv')],
+            $this->export()
+        );
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
     public function test_export_treats_a_404_as_an_empty_page(): void
     {
         $this->stubStakes([

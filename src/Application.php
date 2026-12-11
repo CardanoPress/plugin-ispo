@@ -130,7 +130,13 @@ class Application extends AbstractApplication
                 $showcase = 0;
             }
 
-            return $settings[$showcase][$map[$key]] ?? '';
+            $setting = $settings[$showcase] ?? [];
+
+            if ([] !== $setting) {
+                $setting = Manager::withRewardsDefaults($setting);
+            }
+
+            return $setting[$map[$key]] ?? '';
         }
 
         return $this->admin->getOption($key);
