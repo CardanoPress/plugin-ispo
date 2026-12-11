@@ -62,4 +62,32 @@ class ComponentDatesTest extends \WP_UnitTestCase
         $this->assertSame($expectedCommence, $component->commenceUTC());
         $this->assertSame($expectedConclude, $component->concludeUTC());
     }
+
+    /** @return array<string, array{0: array<string, mixed>, 1: string}> */
+    public static function for_delegate_before(): array
+    {
+        // The settings page saves a cleared epoch without its key; a row migrated from before 1.3.0 may hold null.
+        return [
+            'configured' => [['commence' => 400, 'conclude' => 410], 'April 30, 2023 9:44 pm'],
+            'one epoch' => [['commence' => 400, 'conclude' => 400], 'March 11, 2023 9:44 pm'],
+            'unconfigured' => [['commence' => '', 'conclude' => ''], ''],
+            'commence only' => [['commence' => 400], ''],
+            'conclude only' => [['conclude' => 410], ''],
+            'migrated null commence' => [['commence' => null, 'conclude' => 410], ''],
+            'concludes before it commences' => [['commence' => 410, 'conclude' => 400], ''],
+        ];
+    }
+
+    /**
+     * @dataProvider for_delegate_before
+     * @param array<string, mixed> $dates
+     */
+    public function test_delegate_before_is_the_start_of_the_epoch_before_the_conclude_epoch(
+        array $dates,
+        string $expected
+    ): void {
+        update_option(Admin::OPTION_KEY, ['settings' => [['pool_id' => 'pool1test'] + $dates]]);
+
+        $this->assertSame($expected, (new Component(false))->delegateBeforeUTC());
+    }
 }

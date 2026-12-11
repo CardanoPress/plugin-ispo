@@ -33,6 +33,7 @@ cardanoPress()->compatibleHeader();
                     $schedule = [];
                     $commence = cpISPO()->component(false)->commenceUTC();
                     $conclude = cpISPO()->component(false)->concludeUTC();
+                    $delegateBefore = cpISPO()->component(false)->delegateBeforeUTC();
 
                     if ('' !== $commence) {
                         $schedule[] = 'Starts: ' . $commence . ' UTC';
@@ -44,6 +45,9 @@ cardanoPress()->compatibleHeader();
                     ?>
                     <?php if ([] !== $schedule) : ?>
                         <p><?php echo esc_html(implode(' | ', $schedule)); ?></p>
+                    <?php endif; ?>
+                    <?php if ('' !== $delegateBefore) : ?>
+                        <p>Delegate before: <?php echo esc_html($delegateBefore); ?> UTC</p>
                     <?php endif; ?>
                     <p>Allocated Tokens: <?php cpISPO()->component()->allocatedTokens(); ?></p>
                     <a class="btn btn-primary" href="#calculator">Calculate Rewards</a>
