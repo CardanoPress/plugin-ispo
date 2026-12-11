@@ -114,7 +114,7 @@ cardanoPress()->compatibleHeader();
                                     <p class="fs-4 mb-0">
                                         <?php
                                         echo esc_html(NumberHelper::shortRounded(
-                                            NumberHelper::lovelaceToAda($pool['active_stake'])
+                                            NumberHelper::lovelaceToAda((int) $pool['active_stake'])
                                         ));
                                         ?>
                                     </p>
