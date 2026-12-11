@@ -8,6 +8,7 @@
 namespace PBWebDev\CardanoPress\ISPO;
 
 use CardanoPress\Foundation\AbstractApplication;
+use CardanoPress\Interfaces\TemplatesInterface;
 use CardanoPress\Traits\Configurable;
 use CardanoPress\Traits\Enqueueable;
 use CardanoPress\Traits\Instantiable;
@@ -56,6 +57,11 @@ class Application extends AbstractApplication
         (new Shortcode())->setupHooks();
     }
 
+    public function getTemplates(): TemplatesInterface
+    {
+        return $this->templates;
+    }
+
     public function isReady(): bool
     {
         $function = function_exists('cardanoPress');
@@ -70,8 +76,11 @@ class Application extends AbstractApplication
     {
         static $user;
 
-        if (null === $user) {
-            $user = new Profile(wp_get_current_user());
+        $current = wp_get_current_user();
+
+        // Signing in or out replaces the current user object, so the cached profile follows it.
+        if (null === $user || $user->getData() !== $current) {
+            $user = new Profile($current);
         }
 
         return $user;
@@ -88,7 +97,7 @@ class Application extends AbstractApplication
 
         $showcase = get_post_meta((int) get_the_ID(), Admin::OPTION_KEY . '_pool_id', true) ?: array_key_first($data);
 
-        return $data[$showcase] ?: PoolManager::DATA_STRUCTURE;
+        return array_merge(PoolManager::DATA_STRUCTURE, $data[(string) $showcase] ?? []);
     }
 
     /** @return mixed */
