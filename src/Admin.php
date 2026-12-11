@@ -31,6 +31,39 @@ class Admin extends AbstractAdmin
         });
 
         add_action('themeplate_settings_cp-ispo_advanced', [$this, 'customStyle']);
+        // After the settings library's own sanitizer at the default priority.
+        add_filter('sanitize_option_' . self::OPTION_KEY, [$this, 'checkRewardsDates'], 11);
+    }
+
+    /**
+     * Keep the saved settings when a pool would conclude before it commences.
+     *
+     * @param mixed $value
+     * @return mixed
+     */
+    public function checkRewardsDates($value)
+    {
+        foreach ((array) ($value['settings'] ?? []) as $setting) {
+            $commence = $setting['commence'] ?? '';
+            $conclude = $setting['conclude'] ?? '';
+
+            if (! is_numeric($commence) || ! is_numeric($conclude) || (int) $commence <= (int) $conclude) {
+                continue;
+            }
+
+            // Only the admin screens load the settings errors API, not REST or cron.
+            if (function_exists('add_settings_error')) {
+                add_settings_error(
+                    self::OPTION_KEY,
+                    'rewards-dates',
+                    __('Settings not saved: Conclude at Epoch is before Commence at Epoch.', 'cardanopress-ispo')
+                );
+            }
+
+            return get_option(self::OPTION_KEY);
+        }
+
+        return $value;
     }
 
     /** @return array<string, array<string, mixed>> */

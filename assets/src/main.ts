@@ -37,11 +37,12 @@ window.addEventListener('alpine:init', () => {
             this.commence = toEpoch(this.$root.dataset.commence)
             this.conclude = toEpoch(this.$root.dataset.conclude)
             this.delegate = this.minimum
-            // Without both dates the length of the offering is unknown, so the estimate covers one epoch.
+            // Without both dates, or with them in the wrong order, the length of the offering is unknown,
+            // so the estimate covers one epoch.
             this.limit =
                 null === this.commence || null === this.conclude
                     ? this.control
-                    : this.control + this.conclude - this.commence
+                    : Math.max(this.control, this.control + this.conclude - this.commence)
 
             console.log('CardanoPress ISPO ready!')
         },
