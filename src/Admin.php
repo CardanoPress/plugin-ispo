@@ -161,6 +161,13 @@ class Admin extends AbstractAdmin
                 'default'  => 'mainnet',
             ],
         ] + $this->generalFields() + $this->rewardsFields();
+        $defaults = array_map(function ($field) {
+            return $field['default'] ?? '';
+        }, $fields);
+
+        // A cleared rewards date is saved without its key, and the form would show the field default in its place.
+        // The group default still fills a never-saved site and every new row.
+        unset($fields['commence']['default'], $fields['conclude']['default']);
 
         $this->optionFields(__('Pool Settings', 'cardanopress-ispo'), [
             'data_prefix' => '',
@@ -170,9 +177,7 @@ class Admin extends AbstractAdmin
                     'style' => 'ispo-pool-settings',
                     'repeatable' => true,
                     'fields' => $fields,
-                    'default' => array_map(function ($field) {
-                        return $field['default'] ?? '';
-                    }, $fields),
+                    'default' => $defaults,
                 ],
             ],
         ]);

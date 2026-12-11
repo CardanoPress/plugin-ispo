@@ -219,6 +219,43 @@ class ExporterTest extends \WP_UnitTestCase
         $this->assertSame('400:1000', $this->requestedPages()[999]);
     }
 
+    /** @return array<string, array{0: array<string, int|null>}> */
+    public static function for_blank_dates(): array
+    {
+        // The settings page saves a cleared epoch without its key; a row migrated from before 1.3.0 may hold null.
+        return [
+            'blank commence' => [['conclude' => 401]],
+            'blank conclude' => [['commence' => 400]],
+            'both blank' => [[]],
+            'migrated null commence' => [['commence' => null, 'conclude' => 401]],
+        ];
+    }
+
+    /**
+     * @dataProvider for_blank_dates
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     * @param array<string, int|null> $dates
+     */
+    public function test_a_pool_with_a_blank_date_exports_no_epochs(array $dates): void
+    {
+        update_option(Admin::OPTION_KEY, [
+            'settings' => [
+                ['pool_id' => 'pool1test', 'network' => 'testnet', 'ration' => 1, 'multiplier' => 1] + $dates,
+            ],
+        ]);
+        $this->stubStakes([
+            400 => [self::page(0, 1, 1000000)],
+            401 => [self::page(0, 1, 1000000)],
+        ]);
+
+        $this->assertSame(
+            ['code' => 200, 'message' => '', 'output' => "stake_address,total_amount,total_reward\n"],
+            $this->export()
+        );
+        $this->assertSame([], $this->requestedPages());
+    }
+
     /**
      * @runInSeparateProcess
      * @preserveGlobalState disabled
