@@ -22,10 +22,10 @@ cardanoPress()->compatibleHeader();
         <section id="banner">
             <div class="container-xxl py-5">
                 <div class="col col-md-8 mx-auto text-center">
-                    <h1><?php echo esc_html($pool['name']); ?> Initial Stake Pool Offering (ISPO)</h1>
+                    <h1><?php echo esc_html($pool['name'] ?? ''); ?> Initial Stake Pool Offering (ISPO)</h1>
                     <p>
                         We are currently running our ISPO to distribute the
-                        <span class="fw-bold"><?php echo esc_html($pool['ticker']); ?></span>
+                        <span class="fw-bold"><?php echo esc_html($pool['ticker'] ?? ''); ?></span>
                         tokens to the delegates of the project.
                     </p>
                     <p>Delegate your Cardano wallet to earn your rewards.</p>
@@ -74,7 +74,7 @@ cardanoPress()->compatibleHeader();
                     <p>Check the pool and ensure that you're delegating to the correct and official one.</p>
                     <p>
                         Search for the pool ticker
-                        <span class="fw-bold"><?php echo esc_html($pool['ticker']); ?></span>,
+                        <span class="fw-bold"><?php echo esc_html($pool['ticker'] ?? ''); ?></span>,
                         or search using the Pool ID. Ensure you are delegating to the correct stake pool.
                     </p>
                     <p>Pool ID: <span class="fw-bold"><?php echo esc_html($pool['pool_id']); ?></span></p>
