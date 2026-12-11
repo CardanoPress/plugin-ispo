@@ -8,21 +8,23 @@ namespace Tests\Integration;
 
 class DashboardDatesTest extends \WP_UnitTestCase
 {
-    /** @return array<string, array{0: array<string, string>, 1: ?string}> */
+    /** @return array<string, array{0: array<string, string>, 1: ?string, 2: ?string}> */
     public static function for_saved_dates(): array
     {
         return [
-            'no dates' => [[], null],
-            'empty dates' => [['commence' => '', 'conclude' => ''], null],
-            'commence only' => [['commence' => '450'], 'Starts: November 21, 2023 9:44 pm UTC'],
-            'conclude only' => [['conclude' => '460'], 'Ends: January 15, 2024 9:44 pm UTC'],
+            'no dates' => [[], null, null],
+            'empty dates' => [['commence' => '', 'conclude' => ''], null, null],
+            'commence only' => [['commence' => '450'], 'Starts: November 21, 2023 9:44 pm UTC', null],
+            'conclude only' => [['conclude' => '460'], 'Ends: January 15, 2024 9:44 pm UTC', null],
             'both dates' => [
                 ['commence' => '450', 'conclude' => '460'],
                 'Starts: November 21, 2023 9:44 pm UTC | Ends: January 15, 2024 9:44 pm UTC',
+                'Delegate before: January 5, 2024 9:44 pm UTC',
             ],
             'one epoch' => [
                 ['commence' => '450', 'conclude' => '450'],
                 'Starts: November 21, 2023 9:44 pm UTC | Ends: November 26, 2023 9:44 pm UTC',
+                'Delegate before: November 16, 2023 9:44 pm UTC',
             ],
         ];
     }
@@ -35,8 +37,11 @@ class DashboardDatesTest extends \WP_UnitTestCase
      * @preserveGlobalState disabled
      * @param array<string, string> $dates
      */
-    public function test_dashboard_shows_only_the_saved_dates(array $dates, ?string $expected): void
-    {
+    public function test_dashboard_shows_only_the_saved_dates(
+        array $dates,
+        ?string $expected,
+        ?string $delegateBefore
+    ): void {
         $root = dirname(__DIR__, 2);
 
         update_option('date_format', 'F j, Y');
@@ -59,13 +64,22 @@ class DashboardDatesTest extends \WP_UnitTestCase
         $banner = (string) preg_replace(['#\s+#', '#<p> #', '# </p>#'], [' ', '<p>', '</p>'], $banner[0] ?? '');
 
         $this->assertStringContainsString('Initial Stake Pool Offering', $banner);
-        $this->assertStringNotContainsString(' UTC', str_replace((string) $expected, '', $banner));
+        $this->assertStringNotContainsString(
+            ' UTC',
+            str_replace([(string) $expected, (string) $delegateBefore], '', $banner)
+        );
 
         if (null === $expected) {
             $this->assertStringNotContainsString('Starts:', $banner);
             $this->assertStringNotContainsString('Ends:', $banner);
         } else {
             $this->assertStringContainsString('<p>' . $expected . '</p>', $banner);
+        }
+
+        if (null === $delegateBefore) {
+            $this->assertStringNotContainsString('Delegate before:', $banner);
+        } else {
+            $this->assertStringContainsString('<p>' . $delegateBefore . '</p>', $banner);
         }
     }
 }
