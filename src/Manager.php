@@ -37,6 +37,14 @@ class Manager
         'multiplier' => 0,
     ];
 
+    /** The pool settings form shows these in place of a missing rewards value, so every reader uses them too. */
+    public const REWARDS_DEFAULTS = [
+        'ration' => 1,
+        'minimum' => 1,
+        'maximum' => 2,
+        'multiplier' => 1,
+    ];
+
     /** @return ($index is null ? SettingsStructure[] : SettingsStructure) */
     public static function getSettings(?int $index = null): array
     {
@@ -45,11 +53,28 @@ class Manager
         if (null === $index) {
             // The settings page drops empty values, so a row saved without a Bech32 ID has no pool_id key.
             return $settings ? array_map(static function (array $setting): array {
-                return $setting + self::DATA_STRUCTURE;
+                return self::withRewardsDefaults($setting) + self::DATA_STRUCTURE;
             }, $settings) : self::DATA_STRUCTURE;
         }
 
-        return $settings[$index] ?: self::DATA_STRUCTURE;
+        return $settings[$index] ? self::withRewardsDefaults($settings[$index]) : self::DATA_STRUCTURE;
+    }
+
+    /**
+     * A cleared rewards field is saved without its key, and a row migrated from before 1.3.0 may hold null.
+     *
+     * @param array<string, mixed> $setting
+     * @return array<string, mixed>
+     */
+    public static function withRewardsDefaults(array $setting): array
+    {
+        foreach (self::REWARDS_DEFAULTS as $key => $default) {
+            if (! is_numeric($setting[$key] ?? null)) {
+                $setting[$key] = $default;
+            }
+        }
+
+        return $setting;
     }
 
     /** @return string[] */

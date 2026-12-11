@@ -97,7 +97,8 @@ class Admin extends AbstractAdmin
                 'title' => __('Ratio Per ADA', 'cardanopress-ispo'),
                 'description' => __('In percentage', 'cardanopress-ispo'),
                 'type' => 'number',
-                'default' => 1,
+                'default' => Manager::REWARDS_DEFAULTS['ration'],
+                'required' => true,
                 'options' => [
                     'min' => 0.001,
                     'max' => 100,
@@ -107,7 +108,8 @@ class Admin extends AbstractAdmin
             'minimum' => [
                 'title' => __('Minimum ADA', 'cardanopress-ispo'),
                 'type' => 'number',
-                'default' => 1,
+                'default' => Manager::REWARDS_DEFAULTS['minimum'],
+                'required' => true,
                 'options' => [
                     'min' => 1,
                     'step' => 1,
@@ -116,7 +118,8 @@ class Admin extends AbstractAdmin
             'maximum' => [
                 'title' => __('Maximum ADA', 'cardanopress-ispo'),
                 'type' => 'number',
-                'default' => 2,
+                'default' => Manager::REWARDS_DEFAULTS['maximum'],
+                'required' => true,
                 'options' => [
                     'min' => 2,
                     'step' => 1,
@@ -144,7 +147,8 @@ class Admin extends AbstractAdmin
                 'title' => __('Loyalty multiplier', 'cardanopress-ispo'),
                 'description' => __('Every qualifying epoch', 'cardanopress-ispo'),
                 'type' => 'number',
-                'default' => 1,
+                'default' => Manager::REWARDS_DEFAULTS['multiplier'],
+                'required' => true,
                 'options' => [
                     'min' => 1,
                     'step' => 0.001,
