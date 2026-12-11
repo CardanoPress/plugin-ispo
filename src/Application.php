@@ -95,9 +95,16 @@ class Application extends AbstractApplication
             $data = $this->poolManager->getData();
         }
 
-        $showcase = get_post_meta((int) get_the_ID(), Admin::OPTION_KEY . '_pool_id', true) ?: array_key_first($data);
+        $saved = array_filter(Manager::getPoolIDs());
+        $showcase = get_post_meta((int) get_the_ID(), Admin::OPTION_KEY . '_pool_id', true)
+            ?: array_key_first($data)
+            ?? current($saved);
+        $showcase = is_string($showcase) ? $showcase : '';
 
-        return array_merge(PoolManager::DATA_STRUCTURE, $data[(string) $showcase] ?? []);
+        // A failed or skipped lookup leaves no pool details, but a saved pool is still the one to show.
+        $poolId = in_array($showcase, $saved, true) ? $showcase : '';
+
+        return array_merge(PoolManager::DATA_STRUCTURE, ['pool_id' => $poolId], $data[$showcase] ?? []);
     }
 
     /** @return mixed */
