@@ -145,6 +145,8 @@ class PoolManager
         }
 
         $poolData = [];
+        $stored = get_option(self::IDENTIFIER . '-pool-data');
+        $stored = is_array($stored) ? $stored : [];
         $keys = cardanoPress()->option('blockfrost_project_id');
 
         Blockfrost::useProjectIds($keys['mainnet'] ?? '', $keys['testnet'] ?? '');
@@ -165,11 +167,21 @@ class PoolManager
 
             $blockfrost = new Blockfrost($queryNetwork);
             $information = $blockfrost->getPoolInfo($poolId);
+            $answered = self::answered((int) $blockfrost->getResponse('status_code'));
             $metaData = $blockfrost->getPoolDetails($poolId);
-            $poolData[$poolId] = array_merge($information, $metaData);
+            $answered = $answered && self::answered((int) $blockfrost->getResponse('status_code'));
+            // An outage must not wipe the last good details; what did arrive still replaces its part.
+            $previous = $answered ? [] : (array) ($stored[$poolId] ?? []);
+            $poolData[$poolId] = array_merge($previous, $information, $metaData);
         }
 
         /** @var array<string, PoolData> */
         return $poolData;
+    }
+
+    /** A 404 is the Chain Provider's answer that the pool does not exist; any other failure is an outage. */
+    private static function answered(int $status): bool
+    {
+        return in_array($status, [200, 404], true);
     }
 }

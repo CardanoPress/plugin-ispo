@@ -85,13 +85,15 @@ cardanoPress()->compatibleHeader();
                             title="Copy to clipboard"
                         >Copy</a>
                     </span>
-                    <span class="m-1">
-                        <a
-                            href="<?php cpISPO()->component()->cardanoscanLink('pool/' . $pool['hex']); ?>"
-                            target="_blank"
-                            title="View on Cardanoscan"
-                        >View</a>
-                    </span>
+                    <?php if (! empty($pool['hex'])) : ?>
+                        <span class="m-1">
+                            <a
+                                href="<?php cpISPO()->component()->cardanoscanLink('pool/' . $pool['hex']); ?>"
+                                target="_blank"
+                                title="View on Cardanoscan"
+                            >View</a>
+                        </span>
+                    <?php endif; ?>
                 </div>
 
                 <div class="row m-3">
