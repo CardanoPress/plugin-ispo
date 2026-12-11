@@ -100,8 +100,9 @@ class RewardsTest extends \WP_UnitTestCase
     }
 
     /**
-     * Delegated to pool1test, with the dates under test, after 5 epochs in pool1other (400-600) and 5 in pool1test.
-     * Every epoch, and the latest one, pays 1% of 1 ADA.
+     * Delegated to pool1test, with the dates under test, after 5 epochs in pool1other (400-600) and 6 in pool1test
+     * up to the latest epoch, 410. The history runs one epoch past it, as the next epoch's snapshot is taken.
+     * Every epoch that has begun pays 1% of 1 ADA.
      *
      * @param array<string, int|null> $dates
      */
@@ -136,7 +137,7 @@ class RewardsTest extends \WP_UnitTestCase
                         $pool = $epoch < 405 ? 'pool1other' : 'pool1test';
 
                         return ['active_epoch' => $epoch, 'amount' => '1000000', 'pool_id' => $pool];
-                    }, range(400, 409)),
+                    }, range(400, 411)),
                 ];
             }
 
@@ -177,5 +178,68 @@ class RewardsTest extends \WP_UnitTestCase
             $this->chainRequests,
             static fn (array $request): bool => 'accounts/stake_test1uq/history' === $request['endpoint']
         ), 'query'), 'page'));
+    }
+
+    /** @return array<string, array{0: int|null, 1: int, 2: float}> */
+    public static function for_latest_epochs(): array
+    {
+        // Pool 400-600. The history ends at the latest epoch, or one past it once the next snapshot is taken.
+        // With the latest epoch unknown, every history row of the pool's epochs counts.
+        return [
+            'before commence' => [399, 399, 0.0],
+            'before commence, next snapshot taken' => [399, 400, 0.0],
+            'at commence' => [400, 400, 0.01],
+            'at commence, next snapshot taken' => [400, 401, 0.01],
+            'mid-offering' => [500, 500, 1.01],
+            'mid-offering, next snapshot taken' => [500, 501, 1.01],
+            'at conclude' => [600, 600, 2.01],
+            'at conclude, next snapshot taken' => [600, 601, 2.01],
+            'after conclude' => [601, 601, 2.01],
+            'after conclude, next snapshot taken' => [601, 602, 2.01],
+            'latest epoch unknown' => [null, 501, 1.02],
+        ];
+    }
+
+    /** @dataProvider for_latest_epochs */
+    public function test_rewards_count_each_begun_epoch_of_the_offering_once(
+        ?int $latest,
+        int $last,
+        float $expected
+    ): void {
+        $this->stubChain(static function (string $endpoint, array $query) use ($latest, $last): array {
+            if ('accounts/stake_test1uq' === $endpoint) {
+                // A live stake that differs from the history, so a second count of an epoch shows.
+                return [
+                    'status_code' => 200,
+                    'data' => ['active' => true, 'pool_id' => 'pool1test', 'controlled_amount' => '5000000'],
+                ];
+            }
+
+            if ('accounts/stake_test1uq/history' === $endpoint) {
+                $history = array_map(static function (int $epoch): array {
+                    return ['active_epoch' => $epoch, 'amount' => '1000000', 'pool_id' => 'pool1test'];
+                }, range(390, $last));
+
+                return ['status_code' => 200, 'data' => array_slice($history, ($query['page'] - 1) * 100, 100)];
+            }
+
+            if (null === $latest) {
+                return ['status_code' => 500, 'data' => []];
+            }
+
+            return ['status_code' => 200, 'data' => ['epoch' => $latest]];
+        });
+
+        $epochs = [];
+
+        add_action('cp-ispo-qualified_epoch_for_rewards', static function (int $epoch) use (&$epochs): void {
+            $epochs[] = $epoch;
+        });
+
+        $rewards = Manager::getRewards('stake_test1uq', 'testnet');
+        $end = min($latest ?? $last, 600);
+
+        $this->assertEqualsWithDelta($expected, $rewards, 0.000001);
+        $this->assertSame($end < 400 ? [] : range(400, $end), $epochs);
     }
 }
