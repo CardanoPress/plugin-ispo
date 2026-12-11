@@ -34,7 +34,8 @@ class ComponentDatesTest extends \WP_UnitTestCase
     public static function for_epoch_dates(): array
     {
         return [
-            'configured' => [400, 410, 'March 16, 2023 9:44 pm', 'May 5, 2023 9:44 pm'],
+            'configured' => [400, 410, 'March 16, 2023 9:44 pm', 'May 10, 2023 9:44 pm'],
+            'one epoch' => [400, 400, 'March 16, 2023 9:44 pm', 'March 21, 2023 9:44 pm'],
             'unconfigured' => ['', '', '', ''],
         ];
     }

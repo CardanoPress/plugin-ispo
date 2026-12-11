@@ -15,10 +15,14 @@ class DashboardDatesTest extends \WP_UnitTestCase
             'no dates' => [[], null],
             'empty dates' => [['commence' => '', 'conclude' => ''], null],
             'commence only' => [['commence' => '450'], 'Starts: November 21, 2023 9:44 pm UTC'],
-            'conclude only' => [['conclude' => '460'], 'Ends: January 10, 2024 9:44 pm UTC'],
+            'conclude only' => [['conclude' => '460'], 'Ends: January 15, 2024 9:44 pm UTC'],
             'both dates' => [
                 ['commence' => '450', 'conclude' => '460'],
-                'Starts: November 21, 2023 9:44 pm UTC | Ends: January 10, 2024 9:44 pm UTC',
+                'Starts: November 21, 2023 9:44 pm UTC | Ends: January 15, 2024 9:44 pm UTC',
+            ],
+            'one epoch' => [
+                ['commence' => '450', 'conclude' => '450'],
+                'Starts: November 21, 2023 9:44 pm UTC | Ends: November 26, 2023 9:44 pm UTC',
             ],
         ];
     }

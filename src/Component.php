@@ -58,7 +58,8 @@ class Component extends AbstractComponent
             return $this->printOrReturn('');
         }
 
-        return $this->printOrReturn(Actions::toUTC($conclude));
+        // Rewards count the conclude epoch too, so the offering ends when the next epoch starts.
+        return $this->printOrReturn(Actions::toUTC((string) ((int) $conclude + 1)));
     }
 
     public function allocatedTokens(): string
