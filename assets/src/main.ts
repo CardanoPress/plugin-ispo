@@ -33,7 +33,8 @@ window.addEventListener('alpine:init', () => {
         async init() {
             this.ration = parseFloat(this.$root.dataset.ration || '0')
             this.minimum = parseInt(this.$root.dataset.minimum || '0')
-            this.maximum = parseInt(this.$root.dataset.maximum || '0')
+            // A maximum below the minimum leaves no range, so the estimate covers the minimum.
+            this.maximum = Math.max(this.minimum, parseInt(this.$root.dataset.maximum || '0'))
             this.commence = toEpoch(this.$root.dataset.commence)
             this.conclude = toEpoch(this.$root.dataset.conclude)
             this.delegate = this.minimum
