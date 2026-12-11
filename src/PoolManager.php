@@ -35,12 +35,40 @@ use CardanoPress\Dependencies\ThemePlate\Process\Tasks;
  *     owners: array<string>,
  *     registration: array<string>,
  *     retirement: array<string>,
- *     url: string,
- *     hash: string,
- *     ticker: string,
- *     name: string,
- *     description: string,
- *     homepage: string,
+ *     url: ?string,
+ *     hash: ?string,
+ *     ticker: ?string,
+ *     name: ?string,
+ *     description: ?string,
+ *     homepage: ?string,
+ * }
+ *
+ * @phpstan-type PoolData array{
+ *     pool_id?: string,
+ *     hex?: string,
+ *     vrf_key?: string,
+ *     blocks_minted?: int,
+ *     blocks_epoch?: int,
+ *     live_stake?: int,
+ *     live_size?: float,
+ *     live_saturation?: float,
+ *     live_delegators?: int,
+ *     active_stake?: int,
+ *     active_size?: float,
+ *     declared_pledge?: int,
+ *     live_pledge?: int,
+ *     margin_cost?: float,
+ *     fixed_cost?: int,
+ *     reward_account?: string,
+ *     owners?: array<string>,
+ *     registration?: array<string>,
+ *     retirement?: array<string>,
+ *     url?: ?string,
+ *     hash?: ?string,
+ *     ticker?: ?string,
+ *     name?: ?string,
+ *     description?: ?string,
+ *     homepage?: ?string,
  * }
  */
 class PoolManager
@@ -95,7 +123,7 @@ class PoolManager
         $tasks->report($logger);
     }
 
-    /** @return array<string, DataStructure> */
+    /** @return array<string, PoolData> */
     public function getData(): array
     {
         $data = $this->cache->remember(
@@ -107,7 +135,7 @@ class PoolManager
         return is_array($data) ? $data : [];
     }
 
-    /** @return array<string, DataStructure> */
+    /** @return array<string, PoolData> */
     public static function updateData(): array
     {
         $application = Application::getInstance();
@@ -141,7 +169,7 @@ class PoolManager
             $poolData[$poolId] = array_merge($information, $metaData);
         }
 
-        /** @var array<string, DataStructure> */
+        /** @var array<string, PoolData> */
         return $poolData;
     }
 }
