@@ -60,7 +60,7 @@
     >
 
     <div class="row justify-content-between">
-        <div class="col-auto">Epoch <span x-text="commence"></span></div>
-        <div class="col-auto">Epoch <span x-text="conclude"></span></div>
+        <div class="col-auto"><span x-show="null !== commence">Epoch <span x-text="commence"></span></span></div>
+        <div class="col-auto"><span x-show="null !== conclude">Epoch <span x-text="conclude"></span></span></div>
     </div>
 </div>

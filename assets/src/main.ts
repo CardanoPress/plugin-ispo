@@ -6,14 +6,21 @@ const cardanoPressISPOMessages = window.cardanoPressISPOMessages || {
     unrecorded: '',
 }
 
+// A rewards date left blank in the pool settings has no data attribute.
+const toEpoch = (value?: string): number | null => {
+    const epoch = parseInt(value ?? '')
+
+    return Number.isNaN(epoch) ? null : epoch
+}
+
 window.addEventListener('alpine:init', () => {
     window.Alpine.data('cardanoPressISPO', () => ({
         isProcessing: false,
         ration: 1,
         minimum: 1,
         maximum: 2,
-        commence: 1,
-        conclude: 2,
+        commence: 1 as number | null,
+        conclude: 2 as number | null,
         control: 1,
         limit: 2,
         delegate: 1,
@@ -27,10 +34,14 @@ window.addEventListener('alpine:init', () => {
             this.ration = parseFloat(this.$root.dataset.ration || '0')
             this.minimum = parseInt(this.$root.dataset.minimum || '0')
             this.maximum = parseInt(this.$root.dataset.maximum || '0')
-            this.commence = parseInt(this.$root.dataset.commence || '0')
-            this.conclude = parseInt(this.$root.dataset.conclude || '0')
+            this.commence = toEpoch(this.$root.dataset.commence)
+            this.conclude = toEpoch(this.$root.dataset.conclude)
             this.delegate = this.minimum
-            this.limit = this.control + this.conclude - this.commence
+            // Without both dates the length of the offering is unknown, so the estimate covers one epoch.
+            this.limit =
+                null === this.commence || null === this.conclude
+                    ? this.control
+                    : this.control + this.conclude - this.commence
 
             console.log('CardanoPress ISPO ready!')
         },
