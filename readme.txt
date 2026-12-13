@@ -147,7 +147,7 @@ to the plugins.
 - Show a "Delegate before" date on the ISPO Dashboard: the last moment a new delegation still earns rewards
 - Fix the rewards calculator freezing, and stop saving pool settings, when the maximum ADA is below the minimum ADA
 - Only administrators can force cached pool data to refresh
-- Update the bundled CardanoPress framework to 2.19.5 (Guzzle 7.18.0)
+- Update the bundled CardanoPress framework to 2.19.5
 - Update package and dependencies
 
 = 1.11.5 =
