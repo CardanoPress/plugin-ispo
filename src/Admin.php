@@ -31,6 +31,54 @@ class Admin extends AbstractAdmin
         });
 
         add_action('themeplate_settings_cp-ispo_advanced', [$this, 'customStyle']);
+        // After the settings library's own sanitizer at the default priority.
+        add_filter('sanitize_option_' . self::OPTION_KEY, [$this, 'checkRewardsSettings'], 11);
+    }
+
+    /**
+     * Keep the saved settings when a pool would conclude before it commences, or its maximum is below its minimum.
+     *
+     * @param mixed $value
+     * @return mixed
+     */
+    public function checkRewardsSettings($value)
+    {
+        foreach ((array) ($value['settings'] ?? []) as $setting) {
+            $message = $this->rewardsSettingsError((array) $setting);
+
+            if ('' === $message) {
+                continue;
+            }
+
+            // Only the admin screens load the settings errors API, not REST or cron.
+            if (function_exists('add_settings_error')) {
+                add_settings_error(self::OPTION_KEY, 'rewards-settings', $message);
+            }
+
+            return get_option(self::OPTION_KEY);
+        }
+
+        return $value;
+    }
+
+    /** @param array<string, mixed> $setting */
+    protected function rewardsSettingsError(array $setting): string
+    {
+        $commence = $setting['commence'] ?? '';
+        $conclude = $setting['conclude'] ?? '';
+
+        if (is_numeric($commence) && is_numeric($conclude) && (int) $commence > (int) $conclude) {
+            return __('Settings not saved: Conclude at Epoch is before Commence at Epoch.', 'cardanopress-ispo');
+        }
+
+        // Compare what the calculator will read, so a missing value counts as its default.
+        $setting = Manager::withRewardsDefaults($setting);
+
+        if ((float) $setting['minimum'] > (float) $setting['maximum']) {
+            return __('Settings not saved: Maximum ADA is below Minimum ADA.', 'cardanopress-ispo');
+        }
+
+        return '';
     }
 
     /** @return array<string, array<string, mixed>> */
@@ -64,7 +112,8 @@ class Admin extends AbstractAdmin
                 'title' => __('Ratio Per ADA', 'cardanopress-ispo'),
                 'description' => __('In percentage', 'cardanopress-ispo'),
                 'type' => 'number',
-                'default' => 1,
+                'default' => Manager::REWARDS_DEFAULTS['ration'],
+                'required' => true,
                 'options' => [
                     'min' => 0.001,
                     'max' => 100,
@@ -74,7 +123,8 @@ class Admin extends AbstractAdmin
             'minimum' => [
                 'title' => __('Minimum ADA', 'cardanopress-ispo'),
                 'type' => 'number',
-                'default' => 1,
+                'default' => Manager::REWARDS_DEFAULTS['minimum'],
+                'required' => true,
                 'options' => [
                     'min' => 1,
                     'step' => 1,
@@ -83,7 +133,8 @@ class Admin extends AbstractAdmin
             'maximum' => [
                 'title' => __('Maximum ADA', 'cardanopress-ispo'),
                 'type' => 'number',
-                'default' => 2,
+                'default' => Manager::REWARDS_DEFAULTS['maximum'],
+                'required' => true,
                 'options' => [
                     'min' => 2,
                     'step' => 1,
@@ -111,7 +162,8 @@ class Admin extends AbstractAdmin
                 'title' => __('Loyalty multiplier', 'cardanopress-ispo'),
                 'description' => __('Every qualifying epoch', 'cardanopress-ispo'),
                 'type' => 'number',
-                'default' => 1,
+                'default' => Manager::REWARDS_DEFAULTS['multiplier'],
+                'required' => true,
                 'options' => [
                     'min' => 1,
                     'step' => 0.001,
@@ -128,6 +180,13 @@ class Admin extends AbstractAdmin
                 'default'  => 'mainnet',
             ],
         ] + $this->generalFields() + $this->rewardsFields();
+        $defaults = array_map(function ($field) {
+            return $field['default'] ?? '';
+        }, $fields);
+
+        // A cleared rewards date is saved without its key, and the form would show the field default in its place.
+        // The group default still fills a never-saved site and every new row.
+        unset($fields['commence']['default'], $fields['conclude']['default']);
 
         $this->optionFields(__('Pool Settings', 'cardanopress-ispo'), [
             'data_prefix' => '',
@@ -137,9 +196,7 @@ class Admin extends AbstractAdmin
                     'style' => 'ispo-pool-settings',
                     'repeatable' => true,
                     'fields' => $fields,
-                    'default' => array_map(function ($field) {
-                        return $field['default'] ?? '';
-                    }, $fields),
+                    'default' => $defaults,
                 ],
             ],
         ]);

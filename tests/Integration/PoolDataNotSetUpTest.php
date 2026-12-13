@@ -126,6 +126,27 @@ class PoolDataNotSetUpTest extends \WP_UnitTestCase
         $this->assertSame(array_merge(PoolManager::DATA_STRUCTURE, $partial), $pool);
     }
 
+    /**
+     * A pool's registered metadata can be null, and the Chain Provider passes it through.
+     *
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function test_delegation_pool_keeps_null_pool_metadata(): void
+    {
+        $metadata = ['url', 'hash', 'ticker', 'name', 'description', 'homepage'];
+        $row = array_merge(['pool_id' => 'pool1test', 'hex' => 'abcd'], array_fill_keys($metadata, null));
+        $this->cachePoolData(['pool1test' => $row]);
+
+        $pool = $this->boot(true)->delegationPool();
+
+        $this->assertSame(array_keys(PoolManager::DATA_STRUCTURE), array_keys($pool));
+
+        foreach ($metadata as $key) {
+            $this->assertNull($pool[$key], $key);
+        }
+    }
+
     public function test_allocated_tokens_are_empty_when_not_set(): void
     {
         $this->assertSame('', $this->boot(true)->component(false)->allocatedTokens());

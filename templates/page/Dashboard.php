@@ -22,17 +22,33 @@ cardanoPress()->compatibleHeader();
         <section id="banner">
             <div class="container-xxl py-5">
                 <div class="col col-md-8 mx-auto text-center">
-                    <h1><?php echo esc_html($pool['name']); ?> Initial Stake Pool Offering (ISPO)</h1>
+                    <h1><?php echo esc_html($pool['name'] ?? ''); ?> Initial Stake Pool Offering (ISPO)</h1>
                     <p>
                         We are currently running our ISPO to distribute the
-                        <span class="fw-bold"><?php echo esc_html($pool['ticker']); ?></span>
+                        <span class="fw-bold"><?php echo esc_html($pool['ticker'] ?? ''); ?></span>
                         tokens to the delegates of the project.
                     </p>
                     <p>Delegate your Cardano wallet to earn your rewards.</p>
-                    <p>
-                        Starts: <?php cpISPO()->component()->commenceUTC(); ?> UTC
-                        | Ends: <?php cpISPO()->component()->concludeUTC(); ?> UTC
-                    </p>
+                    <?php
+                    $schedule = [];
+                    $commence = cpISPO()->component(false)->commenceUTC();
+                    $conclude = cpISPO()->component(false)->concludeUTC();
+                    $delegateBefore = cpISPO()->component(false)->delegateBeforeUTC();
+
+                    if ('' !== $commence) {
+                        $schedule[] = 'Starts: ' . $commence . ' UTC';
+                    }
+
+                    if ('' !== $conclude) {
+                        $schedule[] = 'Ends: ' . $conclude . ' UTC';
+                    }
+                    ?>
+                    <?php if ([] !== $schedule) : ?>
+                        <p><?php echo esc_html(implode(' | ', $schedule)); ?></p>
+                    <?php endif; ?>
+                    <?php if ('' !== $delegateBefore) : ?>
+                        <p>Delegate before: <?php echo esc_html($delegateBefore); ?> UTC</p>
+                    <?php endif; ?>
                     <p>Allocated Tokens: <?php cpISPO()->component()->allocatedTokens(); ?></p>
                     <a class="btn btn-primary" href="#calculator">Calculate Rewards</a>
                     <a class="btn btn-secondary" href="#pool-delegate">Delegate</a>
@@ -74,7 +90,7 @@ cardanoPress()->compatibleHeader();
                     <p>Check the pool and ensure that you're delegating to the correct and official one.</p>
                     <p>
                         Search for the pool ticker
-                        <span class="fw-bold"><?php echo esc_html($pool['ticker']); ?></span>,
+                        <span class="fw-bold"><?php echo esc_html($pool['ticker'] ?? ''); ?></span>,
                         or search using the Pool ID. Ensure you are delegating to the correct stake pool.
                     </p>
                     <p>Pool ID: <span class="fw-bold"><?php echo esc_html($pool['pool_id']); ?></span></p>
@@ -85,13 +101,15 @@ cardanoPress()->compatibleHeader();
                             title="Copy to clipboard"
                         >Copy</a>
                     </span>
-                    <span class="m-1">
-                        <a
-                            href="<?php cpISPO()->component()->cardanoscanLink('pool/' . $pool['hex']); ?>"
-                            target="_blank"
-                            title="View on Cardanoscan"
-                        >View</a>
-                    </span>
+                    <?php if (! empty($pool['hex'])) : ?>
+                        <span class="m-1">
+                            <a
+                                href="<?php cpISPO()->component()->cardanoscanLink('pool/' . $pool['hex']); ?>"
+                                target="_blank"
+                                title="View on Cardanoscan"
+                            >View</a>
+                        </span>
+                    <?php endif; ?>
                 </div>
 
                 <div class="row m-3">
@@ -102,7 +120,7 @@ cardanoPress()->compatibleHeader();
                                     <p class="fs-4 mb-0">
                                         <?php
                                         echo esc_html(NumberHelper::shortRounded(
-                                            NumberHelper::lovelaceToAda($pool['active_stake'])
+                                            NumberHelper::lovelaceToAda((int) $pool['active_stake'])
                                         ));
                                         ?>
                                     </p>

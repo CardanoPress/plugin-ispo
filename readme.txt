@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/donate/?hosted_button_id=T8MR6AMVWWGK8
 Tags: cardano, blockchain, web3, ada, token-gating
 Requires at least: 5.9
 Tested up to: 7.2.99
-Stable tag: 1.11.5
+Stable tag: 1.11.6
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/licenses.html
@@ -133,6 +133,22 @@ This plugin does not collect or process any personal user data unless you expres
 == Changelog ==
 You can follow our [GitHub release](https://github.com/CardanoPress/plugin-ispo/releases) for full details on updates
 to the plugins.
+
+= 1.11.6 =
+- Show the saved pool ID on the ISPO Dashboard when its details cannot be loaded
+- Hide the Dashboard start or end date when it is not set
+- Keep the pool details on the ISPO Dashboard when a pool data refresh fails, and hide the Cardanoscan link when the pool is unknown
+- Fix the rewards calculator showing Epoch 0 or a negative estimate when a rewards date is not set
+- Fix the rewards calculator going negative, and stop saving pool settings, when the conclude epoch is before the commence epoch
+- Show the rewards end date as the end of the conclude epoch, when rewards stop counting
+- Fix the pool settings refilling a cleared commence or conclude epoch with the default on the next save, and the export failing or tracking counting the wrong epochs while a pool's epoch is blank
+- Fix rewards tracking, the export and wallet sign-in failing, and the calculator showing zero, when a ratio, minimum, maximum or multiplier is cleared in the pool settings; these fields are now required
+- Count each epoch once in tracked rewards while an ISPO runs
+- Show a "Delegate before" date on the ISPO Dashboard: the last moment a new delegation still earns rewards
+- Fix the rewards calculator freezing, and stop saving pool settings, when the maximum ADA is below the minimum ADA
+- Only administrators can force cached pool data to refresh
+- Update the bundled CardanoPress framework to 2.19.5
+- Update package and dependencies
 
 = 1.11.5 =
 - Fix a fatal error on the ISPO Dashboard and Countdown pages when no pool is set up

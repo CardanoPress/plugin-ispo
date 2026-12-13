@@ -104,6 +104,33 @@ class ExporterTest extends \WP_UnitTestCase
      * @runInSeparateProcess
      * @preserveGlobalState disabled
      */
+    public function test_export_pays_a_missing_ratio_and_multiplier_at_their_defaults(): void
+    {
+        update_option(Admin::OPTION_KEY, [
+            'settings' => [
+                [
+                    'pool_id' => 'pool1test',
+                    'network' => 'testnet',
+                    'commence' => 400,
+                    'conclude' => 401,
+                ],
+            ],
+        ]);
+        $this->stubStakes([
+            400 => [self::page(0, 100, 1000000), self::page(100, 2, 3000000)],
+            401 => [self::page(0, 1, 2000000)],
+        ]);
+
+        $this->assertSame(
+            ['code' => 200, 'message' => '', 'output' => $this->fixture('export-complete.csv')],
+            $this->export()
+        );
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
     public function test_export_treats_a_404_as_an_empty_page(): void
     {
         $this->stubStakes([
@@ -217,6 +244,43 @@ class ExporterTest extends \WP_UnitTestCase
         );
         $this->assertCount(1000, $this->chainRequests);
         $this->assertSame('400:1000', $this->requestedPages()[999]);
+    }
+
+    /** @return array<string, array{0: array<string, int|null>}> */
+    public static function for_blank_dates(): array
+    {
+        // The settings page saves a cleared epoch without its key; a row migrated from before 1.3.0 may hold null.
+        return [
+            'blank commence' => [['conclude' => 401]],
+            'blank conclude' => [['commence' => 400]],
+            'both blank' => [[]],
+            'migrated null commence' => [['commence' => null, 'conclude' => 401]],
+        ];
+    }
+
+    /**
+     * @dataProvider for_blank_dates
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     * @param array<string, int|null> $dates
+     */
+    public function test_a_pool_with_a_blank_date_exports_no_epochs(array $dates): void
+    {
+        update_option(Admin::OPTION_KEY, [
+            'settings' => [
+                ['pool_id' => 'pool1test', 'network' => 'testnet', 'ration' => 1, 'multiplier' => 1] + $dates,
+            ],
+        ]);
+        $this->stubStakes([
+            400 => [self::page(0, 1, 1000000)],
+            401 => [self::page(0, 1, 1000000)],
+        ]);
+
+        $this->assertSame(
+            ['code' => 200, 'message' => '', 'output' => "stake_address,total_amount,total_reward\n"],
+            $this->export()
+        );
+        $this->assertSame([], $this->requestedPages());
     }
 
     /**

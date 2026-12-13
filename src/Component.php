@@ -58,7 +58,22 @@ class Component extends AbstractComponent
             return $this->printOrReturn('');
         }
 
-        return $this->printOrReturn(Actions::toUTC($conclude));
+        // Rewards count the conclude epoch too, so the offering ends when the next epoch starts.
+        return $this->printOrReturn(Actions::toUTC((string) ((int) $conclude + 1)));
+    }
+
+    public function delegateBeforeUTC(): string
+    {
+        $commence = $this->application->option('rewards_commence');
+        $conclude = $this->application->option('rewards_conclude');
+
+        if (! Manager::hasRewardsEpochs(compact('commence', 'conclude')) || (int) $commence > (int) $conclude) {
+            return $this->printOrReturn('');
+        }
+
+        // Stake delegated in an epoch is active two epochs later, so the last delegation that still earns
+        // must be on chain before the epoch ahead of the conclude epoch starts.
+        return $this->printOrReturn(Actions::toUTC((string) ((int) $conclude - 1)));
     }
 
     public function allocatedTokens(): string

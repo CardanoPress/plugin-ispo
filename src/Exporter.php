@@ -174,6 +174,10 @@ class Exporter implements HookInterface
             compact('settings', 'stakeAddress')
         );
 
+        if (! Manager::hasRewardsEpochs($settings)) {
+            return $prepared;
+        }
+
         for ($i = $settings['commence']; $i <= $settings['conclude']; $i++) {
             $prepared['amount_' . $i] = 0;
             $prepared['reward_' . $i] = 0;
@@ -188,6 +192,10 @@ class Exporter implements HookInterface
      */
     protected function getData(array $settings): array
     {
+        if (! Manager::hasRewardsEpochs($settings)) {
+            return apply_filters('cp-ispo-export_csv_data', [], $settings);
+        }
+
         $blockfrost = new Blockfrost($settings['network']);
         $delegations = [];
         $maxPages = max(1, (int) apply_filters('cp-ispo-max_pagination_pages', 1000));

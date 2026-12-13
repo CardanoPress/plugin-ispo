@@ -37,6 +37,14 @@ class Manager
         'multiplier' => 0,
     ];
 
+    /** The pool settings form shows these in place of a missing rewards value, so every reader uses them too. */
+    public const REWARDS_DEFAULTS = [
+        'ration' => 1,
+        'minimum' => 1,
+        'maximum' => 2,
+        'multiplier' => 1,
+    ];
+
     /** @return ($index is null ? SettingsStructure[] : SettingsStructure) */
     public static function getSettings(?int $index = null): array
     {
@@ -45,11 +53,28 @@ class Manager
         if (null === $index) {
             // The settings page drops empty values, so a row saved without a Bech32 ID has no pool_id key.
             return $settings ? array_map(static function (array $setting): array {
-                return $setting + self::DATA_STRUCTURE;
+                return self::withRewardsDefaults($setting) + self::DATA_STRUCTURE;
             }, $settings) : self::DATA_STRUCTURE;
         }
 
-        return $settings[$index] ?: self::DATA_STRUCTURE;
+        return $settings[$index] ? self::withRewardsDefaults($settings[$index]) : self::DATA_STRUCTURE;
+    }
+
+    /**
+     * A cleared rewards field is saved without its key, and a row migrated from before 1.3.0 may hold null.
+     *
+     * @param array<string, mixed> $setting
+     * @return array<string, mixed>
+     */
+    public static function withRewardsDefaults(array $setting): array
+    {
+        foreach (self::REWARDS_DEFAULTS as $key => $default) {
+            if (! is_numeric($setting[$key] ?? null)) {
+                $setting[$key] = $default;
+            }
+        }
+
+        return $setting;
     }
 
     /** @return string[] */
@@ -63,8 +88,11 @@ class Manager
         return $ration / 100 * NumberHelper::lovelaceToAda($lovelace) * $multiplier;
     }
 
-    protected static function calculateRewards(Blockfrost $blockfrost, string $stakeAddress): float
-    {
+    protected static function calculateRewards(
+        Blockfrost $blockfrost,
+        string $stakeAddress,
+        int $latestEpoch = PHP_INT_MAX
+    ): float {
         $rewards = 0.0;
         $page = 1;
         $maxPages = max(1, (int) apply_filters('cp-ispo-max_pagination_pages', 100));
@@ -90,10 +118,15 @@ class Manager
                 }
 
                 $settings = self::getSettings((int) $index);
+
+                if (! self::hasRewardsEpochs($settings)) {
+                    continue;
+                }
+
                 $ration = $settings['ration'];
                 $multiplier = $settings['multiplier'];
                 $commence = $settings['commence'];
-                $conclude = $settings['conclude'];
+                $conclude = min($settings['conclude'], $latestEpoch);
 
                 if ($history['active_epoch'] >= $commence && $history['active_epoch'] <= $conclude) {
                     do_action('cp-ispo-qualified_epoch_for_rewards', $history['active_epoch'], $stakeAddress, $history);
@@ -121,7 +154,6 @@ class Manager
         $account = $blockfrost->getAccountDetails($stakeAddress);
         $ration = 1;
         $multiplier = 1;
-        $conclude = 0;
 
         if (! empty($account) && $account['active']) {
             $index = array_search($account['pool_id'], $poolIds, true);
@@ -130,7 +162,6 @@ class Manager
                 $settings = self::getSettings((int) $index);
                 $ration = $settings['ration'];
                 $multiplier = $settings['multiplier'];
-                $conclude = $settings['conclude'];
             }
         }
 
@@ -145,42 +176,26 @@ class Manager
             return $customRewards;
         }
 
-        $rewards = self::calculateRewards($blockfrost, $stakeAddress);
-
-        if (0.0 === $rewards) {
-            return apply_filters(
-                'cp-ispo-total_accumulated_rewards',
-                $rewards,
-                compact('ration', 'multiplier', 'stakeAddress')
-            );
-        }
-
+        // The account history already holds the current epoch's active stake, and the next epoch's once its
+        // snapshot is taken, so count only the epochs that have begun.
         $latest = $blockfrost->getEpochsLatest();
-
-        if (empty($latest) || $latest['epoch'] > $conclude) {
-            return apply_filters(
-                'cp-ispo-total_accumulated_rewards',
-                $rewards,
-                compact('ration', 'multiplier', 'stakeAddress')
-            );
-        }
-
-        if (! empty($account) && $account['active'] && in_array($account['pool_id'], $poolIds, true)) {
-            do_action('cp-ispo-qualified_epoch_for_rewards', $latest['epoch'], $stakeAddress, $account);
-
-            $lovelace = (int) $account['controlled_amount'];
-            $rewards += apply_filters(
-                'cp-ispo-epoch_calculated_reward',
-                self::calculateReward($ration, $lovelace, $multiplier),
-                $latest['epoch'],
-                compact('ration', 'lovelace', 'multiplier', 'rewards', 'account', 'stakeAddress'),
-            );
-        }
+        $rewards = self::calculateRewards($blockfrost, $stakeAddress, (int) ($latest['epoch'] ?? PHP_INT_MAX));
 
         return apply_filters(
             'cp-ispo-total_accumulated_rewards',
             $rewards,
             compact('ration', 'multiplier', 'stakeAddress')
         );
+    }
+
+    /**
+     * A pool with a blank commence or conclude epoch has no rewards epochs. The settings page saves a cleared epoch
+     * without its key, and a row migrated from before 1.3.0 may hold null.
+     *
+     * @param array<string, mixed> $settings
+     */
+    public static function hasRewardsEpochs(array $settings): bool
+    {
+        return is_numeric($settings['commence'] ?? null) && is_numeric($settings['conclude'] ?? null);
     }
 }
