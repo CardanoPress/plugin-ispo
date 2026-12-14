@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/donate/?hosted_button_id=T8MR6AMVWWGK8
 Tags: cardano, blockchain, web3, ada, token-gating
 Requires at least: 5.9
 Tested up to: 7.2.99
-Stable tag: 1.11.6
+Stable tag: 1.11.7
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/licenses.html
@@ -133,6 +133,10 @@ This plugin does not collect or process any personal user data unless you expres
 == Changelog ==
 You can follow our [GitHub release](https://github.com/CardanoPress/plugin-ispo/releases) for full details on updates
 to the plugins.
+
+= 1.11.7 =
+- Fix a fatal error on pages using the ISPO Dashboard template while CardanoPress is not running
+- Update package and dependencies
 
 = 1.11.6 =
 - Show the saved pool ID on the ISPO Dashboard when its details cannot be loaded
