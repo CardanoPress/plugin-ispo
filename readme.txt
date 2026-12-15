@@ -39,8 +39,8 @@ We are supporting various wallets including:
 * Cardwallet
 
 
-This plugin requires the parent plugin [CardanoPress](https://wordpress.org/plugins/cardanopress/) and a free account
-with [Blockfrost](http://bit.ly/3W90KDd) to be able to talk to the Cardano blockchain.
+This plugin requires the parent plugin [CardanoPress](https://wordpress.org/plugins/cardanopress/), which reads the
+Cardano blockchain through a Chain Provider, Demeter or Blockfrost, set up in its settings.
 
 The plugin is created by the team at [PB Web Development](https://pbwebdev.com).
 
