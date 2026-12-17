@@ -1,7 +1,7 @@
 {
   "config": {
     "platform": {
-      "php": "7.4"
+      "php": "8.2"
     },
     "optimize-autoloader": true,
     "sort-packages": true,
@@ -13,10 +13,10 @@
   "minimum-stability": "stable",
   "prefer-stable": true,
   "require": {
-    "php": "^7.4|^8.2",
+    "php": "^8.2",
     "ext-json": "*",
-    "automattic/jetpack-autoloader": "^6.0",
-    "cardanopress/framework": "^2.19.0",
+    "automattic/jetpack-autoloader": "6.0.4",
+    "cardanopress/framework": "^3.0",
     "league/csv": "^9.8"
   },
   "require-dev": {

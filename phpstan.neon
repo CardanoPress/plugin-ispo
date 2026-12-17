@@ -6,8 +6,11 @@ parameters:
     analyseAndScan:
       - vendor
       - tests/bundled-dependencies.php
+      - tests/Fixtures/core-stand-in.php
+      - tests/smoke74.php
   scanFiles:
     - cardanopress-ispo.php
+    - bootstrap.php
   scanDirectories:
     - .cache/wordpress
     - .cache/wordpress-tests-lib

@@ -147,9 +147,13 @@ class PoolManager
         $poolData = [];
         $stored = get_option(self::IDENTIFIER . '-pool-data');
         $stored = is_array($stored) ? $stored : [];
-        $keys = cardanoPress()->option('blockfrost_project_id');
 
-        Blockfrost::useProjectIds($keys['mainnet'] ?? '', $keys['testnet'] ?? '');
+        // Core 2.0 reads its API Keys itself; an older core sets them on init, which a queued refresh can run before.
+        if (version_compare(cardanoPress()->getData('Version'), '2.0.0', '<')) {
+            $keys = cardanoPress()->option('blockfrost_project_id');
+
+            Blockfrost::useProjectIds($keys['mainnet'] ?? '', $keys['testnet'] ?? '');
+        }
 
         foreach ((array) $application->option('settings') as $setting) {
             $poolId = $setting['pool_id'] ?? '';
