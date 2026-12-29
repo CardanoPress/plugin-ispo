@@ -130,7 +130,7 @@ if (version_compare(PHP_VERSION, '8.2', '>=')) {
         cpISPORequiresPhp();
         $notice = (string) ob_get_clean();
 
-        foreach (['needs PHP 8.2 or higher', 'runs PHP ' . PHP_VERSION, 'ISPO 1.11.7'] as $expected) {
+        foreach (['needs PHP 8.2 or higher', 'runs PHP ' . PHP_VERSION, 'ISPO 1.11.8 from https://'] as $expected) {
             if (false === strpos($notice, $expected)) {
                 throw new RuntimeException('the notice does not say "' . $expected . '": ' . $notice);
             }
