@@ -27,9 +27,17 @@ class Shortcode extends AbstractShortcode
 
     public function setupHooks(): void
     {
-        add_shortcode('cp-ispo_component', [$this, 'doComponent']);
-        add_shortcode('cp-ispo_template', [$this, 'doTemplate']);
-        add_shortcode('cp-ispo_template_if', [$this, 'doTemplateIf']);
+        add_shortcode('cp-ispo_component', $this->callback([$this, 'doComponent']));
+        add_shortcode('cp-ispo_template', $this->callback([$this, 'doTemplate']));
+        add_shortcode('cp-ispo_template_if', $this->callback([$this, 'doTemplateIf']));
+    }
+
+    /** WordPress 6.4 and older pass an empty string, not an empty array, for a shortcode without attributes. */
+    private function callback(callable $method): \Closure
+    {
+        return static function ($attributes, ...$arguments) use ($method): string {
+            return $method(is_array($attributes) ? $attributes : [], ...$arguments);
+        };
     }
 
     /** @param array<string, string> $attributes */
