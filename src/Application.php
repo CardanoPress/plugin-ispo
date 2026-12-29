@@ -22,7 +22,9 @@ class Application extends AbstractApplication
     use Configurable;
     use Enqueueable;
     use Instantiable;
-    use Templatable;
+    use Templatable {
+        template as private renderTemplate;
+    }
 
     protected PoolManager $poolManager;
     protected Exporter $exporter;
@@ -55,6 +57,28 @@ class Application extends AbstractApplication
 
         (new Actions())->setupHooks();
         (new Shortcode())->setupHooks();
+    }
+
+    /** @param array<string, mixed> $variables */
+    public function template(string $name, array $variables = []): void
+    {
+        if (isset($variables['list']) && $this->isExtraRewards($name)) {
+            $variables['list'] = InputHelper::listNameOrItems($variables['list']);
+
+            if ('' === $variables['list']) {
+                return;
+            }
+        }
+
+        $this->renderTemplate($name, $variables);
+    }
+
+    /** The loader also finds "./part//extra-rewards", and some servers ignore capitals in file names. */
+    private function isExtraRewards(string $name): bool
+    {
+        $folders = array_diff(explode('/', strtolower($name)), ['', '.']);
+
+        return 'part/extra-rewards' === implode('/', $folders);
     }
 
     public function getTemplates(): TemplatesInterface
