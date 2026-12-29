@@ -40,6 +40,14 @@ class Actions implements HookInterface
             'ajax' => [
                 'somethingWrong' => __('Something is wrong. Please try again', 'cardanopress-ispo'),
                 'unsupportedNetwork' => __('Unsupported network %s', 'cardanopress-ispo'),
+                'unconfirmedPool' => __(
+                    'This pool could not be confirmed. Reload the page and try again.',
+                    'cardanopress-ispo'
+                ),
+                'unavailablePool' => __(
+                    'The details of this pool are not available yet. Please try again in a few minutes.',
+                    'cardanopress-ispo'
+                ),
                 'successfulTrack' => __('Successfully tracked rewards.', 'cardanopress-ispo'),
             ],
             'error' => [
@@ -174,10 +182,15 @@ class Actions implements HookInterface
     {
         check_ajax_referer('cardanopress-actions');
 
-        $poolData = Application::getInstance()->delegationPool();
+        // This request has no page of its own, so the page sends the Pool ID it shows.
+        $poolData = Application::getInstance()->savedPool((string) InputHelper::sanitizePostString('poolId'));
+
+        if (null === $poolData) {
+            wp_send_json_error(self::getAjaxMessage('unconfirmedPool'));
+        }
 
         if (empty($poolData['hex'])) {
-            wp_send_json_error(self::getAjaxMessage('somethingWrong'));
+            wp_send_json_error(self::getAjaxMessage('unavailablePool'));
         }
 
         wp_send_json_success($poolData['hex']);

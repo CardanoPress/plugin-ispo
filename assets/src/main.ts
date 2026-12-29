@@ -24,6 +24,7 @@ window.addEventListener('alpine:init', () => {
         control: 1,
         limit: 2,
         delegate: 1,
+        poolId: '',
         epochs: 1,
         address: '',
         trackedReward: '',
@@ -38,6 +39,7 @@ window.addEventListener('alpine:init', () => {
             this.commence = toEpoch(this.$root.dataset.commence)
             this.conclude = toEpoch(this.$root.dataset.conclude)
             this.delegate = this.minimum
+            this.poolId = this.$root.dataset.pool || window.cardanoPressISPOPool?.id || ''
             // Without both dates, or with them in the wrong order, the length of the offering is unknown,
             // so the estimate covers one epoch.
             this.limit =
@@ -80,7 +82,7 @@ window.addEventListener('alpine:init', () => {
             this.isProcessing = true
 
             try {
-                const response = await handleDelegation()
+                const response = await handleDelegation(this.poolId)
 
                 window.cardanoPress.api.removeNotice('ispo-delegation')
 
