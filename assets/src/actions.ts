@@ -1,9 +1,10 @@
-const getDelegation = async () => {
+const getDelegation = async (poolId: string) => {
     const response = await fetch(window.cardanoPress.ajaxUrl, {
         method: 'POST',
         body: new URLSearchParams({
             _wpnonce: window.cardanoPress._nonce,
             action: 'cp-ispo_delegation_data',
+            poolId,
         }),
     })
 
@@ -40,8 +41,8 @@ export class UnrecordedDelegation extends Error {
     }
 }
 
-export const handleDelegation = async () => {
-    const response = await getDelegation()
+export const handleDelegation = async (shownPool: string) => {
+    const response = await getDelegation(shownPool)
 
     if (!response.success) {
         return response

@@ -130,4 +130,72 @@ class ActionsTest extends \WP_UnitTestCase
 
         $this->assertSame($expected, json_decode((string) ob_get_clean(), true));
     }
+
+    /** @return array<string, array{0: mixed, 1: array<string, mixed>}> */
+    public static function for_delegation_data(): array
+    {
+        $unconfirmed = [
+            'success' => false,
+            'data' => 'This pool could not be confirmed. Reload the page and try again.',
+        ];
+        $unavailable = [
+            'success' => false,
+            'data' => 'The details of this pool are not available yet. Please try again in a few minutes.',
+        ];
+
+        return [
+            'first saved pool' => ['pool1first', ['success' => true, 'data' => 'hexfirst']],
+            'second saved pool' => ['pool1second', ['success' => true, 'data' => 'hexsecond']],
+            'pool saved by its hex ID' => ['pool1third', ['success' => true, 'data' => 'hexthird']],
+            'hex ID that the pool is saved by' => ['hexthird', ['success' => true, 'data' => 'hexthird']],
+            'saved pool without cached details' => ['pool1fresh', $unavailable],
+            'cached pool that is not saved' => ['pool1gone', $unconfirmed],
+            'unknown ID' => ['pool1other', $unconfirmed],
+            'blank ID' => ['', $unconfirmed],
+            'no ID' => [null, $unconfirmed],
+            'list' => [['pool1second'], $unconfirmed],
+        ];
+    }
+
+    /**
+     * @dataProvider for_delegation_data
+     * @param mixed $input
+     * @param array<string, mixed> $expected
+     */
+    public function test_getDelegationData_answers_for_the_posted_pool($input, array $expected): void
+    {
+        update_option('cp-ispo', ['settings' => [
+            ['pool_id' => 'pool1first'],
+            ['pool_id' => 'pool1second'],
+            ['pool_id' => 'hexthird'],
+            ['pool_id' => 'pool1fresh'],
+            ['pool_id' => 'pool1unnamed'],
+            ['network' => 'mainnet'],
+        ]]);
+        update_option('cp-ispo-pool-data', [
+            'pool1gone' => ['pool_id' => 'pool1gone', 'hex' => 'hexgone'],
+            'pool1first' => ['pool_id' => 'pool1first', 'hex' => 'hexfirst'],
+            'pool1second' => ['pool_id' => 'pool1second', 'hex' => 'hexsecond'],
+            'hexthird' => ['pool_id' => 'pool1third', 'hex' => 'hexthird'],
+            'pool1unnamed' => ['pool_id' => '', 'hex' => 'hexunnamed'],
+        ]);
+        update_option('tcs_cp-ispo-pool-data', time() + HOUR_IN_SECONDS);
+
+        if (null !== $input) {
+            $_POST['poolId'] = $input;
+        }
+
+        $_POST['_wpnonce'] = wp_create_nonce('cardanopress-actions');
+        $_REQUEST['_wpnonce'] = $_POST['_wpnonce'];
+
+        ob_start();
+
+        try {
+            (new Actions())->getDelegationData();
+        } catch (\WPDieException $exception) {
+            // wp_send_json_*() ends the request with wp_die(), which throws under the test handler.
+        }
+
+        $this->assertSame($expected, json_decode((string) ob_get_clean(), true));
+    }
 }
