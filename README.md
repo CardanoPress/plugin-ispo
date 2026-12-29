@@ -52,7 +52,7 @@ install and configure the core CardanoPress plugin before installing the ISPO pl
 This plugin requires your own standalone WordPress installation and access to the web server to add a line of code to your htaccess file.
 
 1. Installing the CardanoPress ISPO Plugin
-   Find the plugin in the list at the backend and click to install it. Or, upload the ZIP file through the admin backend. Or, upload the unzipped tag-groups folder to the /wp-content/plugins/ directory.
+   Find the plugin in the list at the backend and click to install it. Or, upload the ZIP file through the admin backend. Or, upload the unzipped cardanopress-ispo folder to the /wp-content/plugins/ directory.
 
 2. Activate the plugin
    Navigate to Plugins from the WordPress admin area and activate the CardanoPress - ISPO plugin.
@@ -68,7 +68,7 @@ This plugin requires your own standalone WordPress installation and access to th
 
 Navigate to the plugin folder in your WordPress installation and copy the template layout,
 
-`/wp-content/plugin/plugin-ispo/templates/page/Dashboard.php`
+`/wp-content/plugins/cardanopress-ispo/templates/page/Dashboard.php`
 
 Copy this to your child theme in the folder
 
