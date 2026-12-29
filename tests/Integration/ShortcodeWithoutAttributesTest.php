@@ -44,7 +44,7 @@ class ShortcodeWithoutAttributesTest extends WP_UnitTestCase
     }
 
     /** @return array<string, array{string, string}> */
-    public function for_shortcode(): array
+    public static function for_shortcode(): array
     {
         return [
             'component' => ['cp-ispo_component', '<div x-data="cardanoPressISPO"%S><p>inner text</p>%w</div>'],
