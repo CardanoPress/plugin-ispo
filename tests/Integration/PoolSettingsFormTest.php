@@ -169,6 +169,7 @@ class PoolSettingsFormTest extends \WP_UnitTestCase
     /** @return array<string, array{array<string, ?string>}> */
     public static function for_unsaved_networks(): array
     {
+        // Neither the settings page nor the upgrade stores an empty network, so the form has none to show.
         return [
             'missing' => [[]],
             'null' => [['network' => null]],
