@@ -45,6 +45,9 @@ class Manager
         'multiplier' => 1,
     ];
 
+    /** The network of a pool saved without one, as a row migrated from before 1.3.0 is. */
+    public const DEFAULT_NETWORK = 'mainnet';
+
     /** @return ($index is null ? SettingsStructure[] : SettingsStructure) */
     public static function getSettings(?int $index = null): array
     {
@@ -53,11 +56,26 @@ class Manager
         if (null === $index) {
             // The settings page drops empty values, so a row saved without a Bech32 ID has no pool_id key.
             return $settings ? array_map(static function (array $setting): array {
-                return self::withRewardsDefaults($setting) + self::DATA_STRUCTURE;
+                return self::withDefaults($setting) + self::DATA_STRUCTURE;
             }, $settings) : self::DATA_STRUCTURE;
         }
 
-        return $settings[$index] ? self::withRewardsDefaults($settings[$index]) : self::DATA_STRUCTURE;
+        return $settings[$index] ? self::withDefaults($settings[$index]) : self::DATA_STRUCTURE;
+    }
+
+    /**
+     * @param array<string, mixed> $setting
+     * @return array<string, mixed>
+     */
+    private static function withDefaults(array $setting): array
+    {
+        return ['network' => self::getNetwork($setting)] + self::withRewardsDefaults($setting);
+    }
+
+    /** @param array<string, mixed> $setting */
+    public static function getNetwork(array $setting): string
+    {
+        return ($setting['network'] ?? '') ?: self::DEFAULT_NETWORK;
     }
 
     /**
