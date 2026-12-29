@@ -105,12 +105,16 @@ class ShowcasePoolTest extends \WP_UnitTestCase
         $this->assertPageReadsSettings('pool1second', '22', $application);
     }
 
-    /** @return array<string, array{0: string[]}> */
+    /** @return array<string, array{0: string[], 1: string}> */
     public function provideDetailsAfterARemoval(): array
     {
         return [
-            'details of the removed pool still held' => [['pool1gone', 'pool1first', 'pool1second']],
-            'details of the removed pool gone' => [['pool1first', 'pool1second']],
+            'details of the removed pool still held' => [
+                ['pool1gone', 'pool1first', 'pool1second'],
+                'Name of pool1first',
+            ],
+            'details of the removed pool gone' => [['pool1first', 'pool1second'], 'Name of pool1first'],
+            'details of the removed pool only' => [['pool1gone'], ''],
         ];
     }
 
@@ -118,13 +122,15 @@ class ShowcasePoolTest extends \WP_UnitTestCase
      * @dataProvider provideDetailsAfterARemoval
      * @param string[] $cached
      */
-    public function test_a_page_with_a_removed_showcase_pool_shows_the_first_saved_pool(array $cached): void
-    {
+    public function test_a_page_with_a_removed_showcase_pool_shows_the_first_saved_pool(
+        array $cached,
+        string $name
+    ): void {
         $this->visitPage('pool1gone');
 
         $application = $this->boot([self::FIRST, self::SECOND], $cached);
 
-        $this->assertPageShows('pool1first', 'Name of pool1first', $application);
+        $this->assertPageShows('pool1first', $name, $application);
         $this->assertPageReadsSettings('pool1first', '11', $application);
     }
 
@@ -132,13 +138,15 @@ class ShowcasePoolTest extends \WP_UnitTestCase
      * @dataProvider provideDetailsAfterARemoval
      * @param string[] $cached
      */
-    public function test_a_page_with_a_removed_showcase_pool_skips_a_first_row_without_a_pool_id(array $cached): void
-    {
+    public function test_a_page_with_a_removed_showcase_pool_skips_a_first_row_without_a_pool_id(
+        array $cached,
+        string $name
+    ): void {
         $this->visitPage('pool1gone');
 
         $application = $this->boot([self::WITHOUT_ID, self::FIRST, self::SECOND], $cached);
 
-        $this->assertPageShows('pool1first', 'Name of pool1first', $application);
+        $this->assertPageShows('pool1first', $name, $application);
         $this->assertPageReadsSettings('pool1first', '11', $application);
     }
 
@@ -180,13 +188,13 @@ class ShowcasePoolTest extends \WP_UnitTestCase
      * @dataProvider provideDetailsAfterARemoval
      * @param string[] $cached
      */
-    public function test_a_page_without_a_showcase_pool_shows_the_first_saved_pool(array $cached): void
+    public function test_a_page_without_a_showcase_pool_shows_the_first_saved_pool(array $cached, string $name): void
     {
         $this->visitPage(null);
 
         $application = $this->boot([self::FIRST, self::SECOND], $cached);
 
-        $this->assertPageShows('pool1first', 'Name of pool1first', $application);
+        $this->assertPageShows('pool1first', $name, $application);
         $this->assertPageReadsSettings('pool1first', '11', $application);
     }
 

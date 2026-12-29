@@ -107,6 +107,7 @@ class Application extends AbstractApplication
 
     /**
      * The page's Showcase Pool, or the first saved pool once that one is no longer saved.
+     * Empty for a page that never chose one, and still the removed one while no pool is saved.
      *
      * @param string[] $saved
      */
