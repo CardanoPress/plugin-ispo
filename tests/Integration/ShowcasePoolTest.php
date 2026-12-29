@@ -8,6 +8,8 @@ namespace Tests\Integration;
 
 use PBWebDev\CardanoPress\ISPO\Admin;
 use PBWebDev\CardanoPress\ISPO\Application;
+use PBWebDev\CardanoPress\ISPO\Manifest;
+use PBWebDev\CardanoPress\ISPO\Templates;
 use Tests\LoadDependencies;
 
 /**
@@ -79,6 +81,78 @@ class ShowcasePoolTest extends \WP_UnitTestCase
             [$poolId, $ration],
             [$application->option('delegation_pool_id'), $application->option('rewards_ration')]
         );
+    }
+
+    /** @return array<string, array{0: string|null, 1: string}> */
+    public function providePagesWithTheirPool(): array
+    {
+        return [
+            'saved Showcase Pool' => ['pool1second', 'pool1second'],
+            'no Showcase Pool' => [null, 'pool1first'],
+            'removed Showcase Pool' => ['pool1gone', 'pool1first'],
+        ];
+    }
+
+    /** @dataProvider providePagesWithTheirPool */
+    public function test_the_root_element_names_the_pool_of_the_page(?string $showcase, string $poolId): void
+    {
+        $this->visitPage($showcase);
+
+        $application = $this->boot([self::FIRST, self::SECOND], ['pool1gone', 'pool1first', 'pool1second']);
+
+        $this->assertStringContainsString(
+            ' data-pool="' . $poolId . '" ',
+            $application->component(false)->cardanoPressISPO()
+        );
+    }
+
+    public function test_each_root_element_names_the_pool_of_its_own_post(): void
+    {
+        $application = $this->boot([self::FIRST, self::SECOND], ['pool1first', 'pool1second']);
+        $named = [];
+
+        foreach (['pool1second', 'pool1first'] as $showcase) {
+            $this->visitPage($showcase);
+            preg_match('/data-pool="([^"]*)"/', $application->component(false)->cardanoPressISPO(), $matches);
+
+            $named[] = $matches[1] ?? null;
+        }
+
+        $this->assertSame(['pool1second', 'pool1first'], $named);
+    }
+
+    /** @return string|false */
+    private function poolHandedToTheScript(string $template)
+    {
+        $page = self::factory()->post->create(['post_type' => 'page']);
+
+        update_post_meta($page, '_wp_page_template', $template);
+        update_post_meta($page, Admin::OPTION_KEY . '_pool_id', 'pool1second');
+        $this->go_to((string) get_permalink($page));
+
+        $manifest = new Manifest(dirname(__DIR__, 2) . '/assets/dist', '1');
+
+        $manifest->enqueueAssets();
+        $manifest->autoEnqueues();
+
+        return wp_scripts()->get_data(Manifest::HANDLE_PREFIX . 'script', 'data');
+    }
+
+    public function test_a_page_on_the_dashboard_template_hands_its_pool_to_the_script(): void
+    {
+        $this->boot([self::FIRST, self::SECOND], ['pool1first', 'pool1second']);
+
+        $this->assertSame(
+            'var cardanoPressISPOPool = {"id":"pool1second"};',
+            $this->poolHandedToTheScript(Templates::OVERRIDES_PREFIX . 'page/Dashboard.php')
+        );
+    }
+
+    public function test_a_page_on_another_template_hands_no_pool_to_the_script(): void
+    {
+        $this->boot([self::FIRST, self::SECOND], ['pool1first', 'pool1second']);
+
+        $this->assertFalse($this->poolHandedToTheScript('default'));
     }
 
     /** @return array<string, array{0: string[], 1: string}> */
