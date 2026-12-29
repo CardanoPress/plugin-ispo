@@ -107,6 +107,31 @@ class Application extends AbstractApplication
         return array_merge(PoolManager::DATA_STRUCTURE, ['pool_id' => $poolId], $data[$showcase] ?? []);
     }
 
+    /**
+     * The details of the saved pool that a page shows under this Pool ID, or null when no saved pool matches.
+     *
+     * @return ?DataStructure
+     */
+    public function savedPool(string $poolId): ?array
+    {
+        if ('' === $poolId) {
+            return null;
+        }
+
+        $data = $this->poolManager->getData();
+
+        foreach (array_filter(Manager::getPoolIDs()) as $saved) {
+            $details = array_merge(PoolManager::DATA_STRUCTURE, ['pool_id' => $saved], $data[$saved] ?? []);
+
+            // A page shows a pool saved by its hex ID under that ID until the details with its Bech32 ID are cached.
+            if ($poolId === $saved || $poolId === $details['pool_id']) {
+                return $details;
+            }
+        }
+
+        return null;
+    }
+
     /** @return mixed */
     public function option(string $key)
     {

@@ -49,6 +49,11 @@ class Manifest extends AbstractManifest
             }
 
             Application::getInstance()->enqueue('script', self::HANDLE_PREFIX . 'script');
+
+            // A theme's copy of the page template can write the root element by hand, without the pool.
+            wp_localize_script(self::HANDLE_PREFIX . 'script', 'cardanoPressISPOPool', [
+                'id' => Application::getInstance()->delegationPool()['pool_id'],
+            ]);
         }
     }
 }

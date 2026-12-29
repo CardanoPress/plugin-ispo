@@ -5,6 +5,7 @@ declare global {
         Alpine: AlpineType
         cardanoPress: Record<string, string | any>
         cardanoPressISPOMessages: Record<string, string>
+        cardanoPressISPOPool?: { id: string }
     }
 }
 

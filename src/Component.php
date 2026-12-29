@@ -31,6 +31,8 @@ class Component extends AbstractComponent
 
         return $this->attributes([
             'x-data' => 'cardanoPressISPO',
+            // An empty value is left out, and the script would then read the pool of the page around this element.
+            'data-pool' => $this->application->delegationPool()['pool_id'] ?: 'none',
             'data-ration' => $ration,
             'data-minimum' => $minAda,
             'data-maximum' => $maxAda,
