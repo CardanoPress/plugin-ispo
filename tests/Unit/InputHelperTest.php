@@ -77,7 +77,7 @@ class InputHelperTest extends TestCase
             'true' => [true],
             'integer' => [5],
             'object' => [(object) ['first' => 'A']],
-            'object with a text form' => [new \ArrayObject(['A'])],
+            'object that holds items' => [new \ArrayObject(['A'])],
             'empty text' => [''],
             'number as text' => ['5'],
             'text in quotes' => ['"text"'],
