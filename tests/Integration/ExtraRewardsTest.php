@@ -145,6 +145,15 @@ class ExtraRewardsTest extends \WP_UnitTestCase
         }
     }
 
+    public function test_the_shortcode_checks_the_list_of_another_template(): void
+    {
+        $this->themeCopy('part/my-rewards', '<?php echo "mine: ", $list ?? "default";');
+
+        $this->assertSame('mine: default', $this->shortcode('', 'part/my-rewards'));
+        $this->assertSame('mine: myRewards', $this->shortcode('list=myRewards', 'part/my-rewards'));
+        $this->assertSame('', $this->shortcode('list=my.rewards', 'part/my-rewards'));
+    }
+
     public function test_another_template_of_the_theme_gets_its_own_list(): void
     {
         $this->themeCopy('part/my-rewards', '<?php echo json_encode($list);');
