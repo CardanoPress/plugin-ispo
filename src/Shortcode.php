@@ -12,7 +12,9 @@ use CardanoPress\Traits\HasTemplateShortcodes;
 
 class Shortcode extends AbstractShortcode
 {
-    use HasTemplateShortcodes;
+    use HasTemplateShortcodes {
+        doTemplate as private renderTemplate;
+    }
 
     protected Application $application;
     protected Component $component;
@@ -38,6 +40,28 @@ class Shortcode extends AbstractShortcode
         return static function ($attributes, ...$arguments) use ($method): string {
             return $method(is_array($attributes) ? $attributes : [], ...$arguments);
         };
+    }
+
+    /** @param array<string, mixed> $attributes */
+    public function doTemplate(array $attributes): string
+    {
+        parse_str(str_replace('&amp;', '&', (string) ($attributes['variables'] ?? '')), $variables);
+
+        if (! isset($variables['list'])) {
+            return $this->renderTemplate($attributes);
+        }
+
+        $list = InputHelper::listNameOrItems($variables['list']);
+
+        if ('' === $list) {
+            return '';
+        }
+
+        // The list goes last, so that it stays whole on a server that splits variables at another separator.
+        unset($variables['list']);
+        $attributes['variables'] = http_build_query($variables + compact('list'), '', '&');
+
+        return $this->renderTemplate($attributes);
     }
 
     /** @param array<string, string> $attributes */
