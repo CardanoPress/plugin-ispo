@@ -7,9 +7,11 @@
 namespace Tests\Integration;
 
 use Exception;
+use PBWebDev\CardanoPress\Blockfrost;
 use PBWebDev\CardanoPress\ISPO\Admin;
 use PBWebDev\CardanoPress\ISPO\Application;
 use PBWebDev\CardanoPress\ISPO\Exporter;
+use PBWebDev\CardanoPress\ISPO\Installer;
 use Tests\LoadDependencies;
 use Tests\StubsChain;
 
@@ -309,6 +311,80 @@ class ExporterTest extends \WP_UnitTestCase
             ],
             $this->export()
         );
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function test_a_mainnet_pool_upgraded_from_before_1_3_0_exports_without_saving_the_settings(): void
+    {
+        // The settings as 1.2.0 stored them.
+        update_option(Admin::OPTION_KEY, [
+            'allocated_tokens' => '1000',
+            'delegation_pool_id' => ['mainnet' => 'pool1test', 'testnet' => 'pool1other'],
+            'rewards_ration' => '1',
+            'rewards_minimum' => '1',
+            'rewards_maximum' => '10',
+            'rewards_commence' => '400',
+            'rewards_conclude' => '401',
+            'rewards_multiplier' => '1',
+        ]);
+        update_option('cp_ispo_version', '1.2.0');
+
+        $installer = new Installer(Application::getInstance());
+        $installer->setupHooks();
+        $installer->maybeDoUpgrades();
+
+        $upgraded = get_option(Admin::OPTION_KEY)['settings'];
+
+        $this->assertSame(['pool1test', 'pool1other'], array_column($upgraded, 'pool_id'));
+        $this->assertSame([], array_column($upgraded, 'network'));
+
+        $this->stubNetworks(['mainnet-key' => 'stake1u', 'testnet-key' => 'stake_test1u']);
+
+        $this->assertSame(
+            [
+                'code' => 200,
+                'message' => '',
+                'output' => "stake_address,total_amount,total_reward,amount_400,reward_400,amount_401,reward_401\n"
+                    . "stake1u,6000000000,60,3000000000,30,3000000000,30\n",
+            ],
+            $this->export()
+        );
+        $this->assertSame(['400:1', '401:1'], $this->requestedPages());
+        $this->assertSame(['mainnet-key', 'mainnet-key'], array_column($this->chainRequests, 'projectId'));
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function test_a_testnet_pool_is_exported_from_testnet(): void
+    {
+        $this->stubNetworks(['mainnet-key' => 'stake1u', 'testnet-key' => 'stake_test1u']);
+
+        $response = $this->export();
+
+        $this->assertSame([200, ''], [$response['code'], $response['message']]);
+        $this->assertStringContainsString("\nstake_test1u,6000000000,60,", $response['output']);
+        $this->assertSame(['testnet-key', 'testnet-key'], array_column($this->chainRequests, 'projectId'));
+    }
+
+    /**
+     * Gives each network its own project ID and one delegator per epoch.
+     *
+     * @param array<string, string> $delegators
+     */
+    private function stubNetworks(array $delegators): void
+    {
+        $this->stubChain(static function (string $endpoint, array $query, string $projectId) use ($delegators): array {
+            return [
+                'status_code' => 200,
+                'data' => [['stake_address' => $delegators[$projectId], 'amount' => 3000000000]],
+            ];
+        });
+        Blockfrost::useProjectIds('mainnet-key', 'testnet-key');
     }
 
     /** @return array{code: int, message: string, output: string} */
