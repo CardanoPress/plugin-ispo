@@ -90,7 +90,7 @@ class PoolLookupFailedTest extends \WP_UnitTestCase
         $this->assertSame(self::savedPoolOnly(), $this->boot('key')->delegationPool());
     }
 
-    public function test_delegation_pool_leaves_out_a_showcase_pool_that_is_no_longer_saved(): void
+    public function test_delegation_pool_is_the_first_saved_pool_for_a_showcase_pool_that_is_no_longer_saved(): void
     {
         update_option('cp-ispo-pool-data', []);
         update_option('tcs_cp-ispo-pool-data', time() + HOUR_IN_SECONDS, false);
@@ -99,6 +99,6 @@ class PoolLookupFailedTest extends \WP_UnitTestCase
         update_post_meta($page, Admin::OPTION_KEY . '_pool_id', 'pool1removed');
         $GLOBALS['post'] = get_post($page);
 
-        $this->assertSame(PoolManager::DATA_STRUCTURE, $this->boot('key')->delegationPool());
+        $this->assertSame(self::savedPoolOnly(), $this->boot('key')->delegationPool());
     }
 }

@@ -6,7 +6,7 @@
  * Author:      CardanoPress
  * Author URI:  https://cardanopress.io
  * Description: A CardanoPress extension for ISPO
- * Version:     2.0.0
+ * Version:     2.0.1
  * License:     GPL-2.0-only
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
@@ -50,11 +50,12 @@ if (version_compare(PHP_VERSION, '8.2', '<')) {
             '<div class="notice notice-error"><p>%s</p></div>',
             esc_html(
                 sprintf(
-                    /* translators: 1: required PHP version, 2: current PHP version, 3: last version for older PHP */
-                    __('CardanoPress - ISPO 2.0 needs PHP %1$s or higher, and this site runs PHP %2$s. ISPO stays inactive until PHP is updated, or reinstall ISPO %3$s.', 'cardanopress-ispo'), // phpcs:ignore Generic.Files.LineLength.TooLong
+                    /* translators: 1: required PHP, 2: current PHP, 3: last version for older PHP, 4: its address */
+                    __('CardanoPress - ISPO 2.0 needs PHP %1$s or higher, and this site runs PHP %2$s. ISPO stays inactive until you update PHP. On PHP 7.4, you can install ISPO %3$s from %4$s', 'cardanopress-ispo'), // phpcs:ignore Generic.Files.LineLength.TooLong
                     '8.2',
                     PHP_VERSION,
-                    '1.11.7'
+                    '1.11.8',
+                    'https://github.com/CardanoPress/plugin-ispo/releases'
                 )
             )
         );

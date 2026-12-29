@@ -177,7 +177,7 @@ class Admin extends AbstractAdmin
         $fields = $this->delegationFields() + [
             'network' => [
                 'type' => 'hidden',
-                'default'  => 'mainnet',
+                'default' => Manager::DEFAULT_NETWORK,
             ],
         ] + $this->generalFields() + $this->rewardsFields();
         $defaults = array_map(function ($field) {

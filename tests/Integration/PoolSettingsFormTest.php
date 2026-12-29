@@ -143,4 +143,56 @@ class PoolSettingsFormTest extends \WP_UnitTestCase
 
         $this->assertSame(['1', '2'], [$template['commence'], $template['conclude']]);
     }
+
+    public function test_a_never_saved_form_and_a_new_row_start_on_mainnet(): void
+    {
+        $this->assertSame('mainnet', $this->formRow()['network']);
+
+        $this->submit([['network' => 'testnet'] + self::ROW]);
+
+        $this->assertSame('mainnet', $this->formRow('i-x')['network']);
+    }
+
+    public function test_a_testnet_pool_stays_on_testnet_through_a_save(): void
+    {
+        $this->submit([['network' => 'testnet'] + self::ROW]);
+
+        $form = $this->formRow();
+
+        $this->assertSame('testnet', $form['network']);
+
+        $this->submit([$form]);
+
+        $this->assertSame('testnet', $this->storedRow()['network']);
+    }
+
+    /** @return array<string, array{array<string, ?string>}> */
+    public static function for_unsaved_networks(): array
+    {
+        // Neither the settings page nor the upgrade stores an empty network, so the form has none to show.
+        return [
+            'missing' => [[]],
+            'null' => [['network' => null]],
+        ];
+    }
+
+    /**
+     * @dataProvider for_unsaved_networks
+     * @param array<string, ?string> $network
+     */
+    public function test_a_pool_saved_without_a_network_is_on_mainnet_after_a_save(array $network): void
+    {
+        $row = self::ROW;
+        unset($row['network']);
+        remove_all_filters('sanitize_option_' . Admin::OPTION_KEY);
+        update_option(Admin::OPTION_KEY, ['settings' => [$network + $row]]);
+
+        $form = $this->formRow();
+
+        $this->assertSame('mainnet', $form['network']);
+
+        $this->submit([$form]);
+
+        $this->assertSame('mainnet', $this->storedRow()['network']);
+    }
 }

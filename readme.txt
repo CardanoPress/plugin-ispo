@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/donate/?hosted_button_id=T8MR6AMVWWGK8
 Tags: cardano, blockchain, web3, ada, token-gating
 Requires at least: 5.9
 Tested up to: 7.2.99
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 Requires PHP: 8.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/licenses.html
@@ -77,7 +77,7 @@ install and configure the core CardanoPress plugin before installing the ISPO pl
 This plugin requires your own standalone WordPress installation and access to the web server to add a line of code to your htaccess file.
 
 1. Installing the CardanoPress ISPO Plugin
-Find the plugin in the list at the backend and click to install it. Or, upload the ZIP file through the admin backend. Or, upload the unzipped tag-groups folder to the /wp-content/plugins/ directory.
+Find the plugin in the list at the backend and click to install it. Or, upload the ZIP file through the admin backend. Or, upload the unzipped cardanopress-ispo folder to the /wp-content/plugins/ directory.
 
 2. Activate the plugin
 Navigate to Plugins from the WordPress admin area and activate the CardanoPress - ISPO plugin.
@@ -93,7 +93,7 @@ the plugins template layout. We have create the template in a way that will allo
 
 Navigate to the plugin folder in your WordPress installation and copy the template layout,
 
-`/wp-content/plugin/plugin-ispo/templates/page/Dashboard.php`
+`/wp-content/plugins/cardanopress-ispo/templates/page/Dashboard.php`
 
 Copy this to your child theme in the folder
 
@@ -133,6 +133,18 @@ This plugin does not collect or process any personal user data unless you expres
 == Changelog ==
 You can follow our [GitHub release](https://github.com/CardanoPress/plugin-ispo/releases) for full details on updates
 to the plugins.
+
+= 2.0.1 =
+- Security fix. Please update, then clear your page cache
+- Confirm the page's pool before a delegation starts
+- Fix extra rewards with quotes or accented letters showing wrongly or not at all
+- Show the first saved pool, with its own rewards, on a page whose Showcase Pool was removed from the settings
+- Fix the export failing for pools upgraded from before 1.3.0 until the pool settings are saved again
+- A pool entered as Testnet before 1.3.0 is read on Mainnet, as in the pool settings since 1.3.0, so its export can hold no delegators. Remove that pool if it is not on Mainnet
+- Fix a fatal error on WordPress 6.4 and older when a shortcode is used without attributes
+
+= 1.11.8 =
+- Security fix for sites on PHP 7.4. WordPress does not offer 1.11.8 as an update: install the attached cardanopress-ispo-1.11.8.zip by hand from [GitHub Releases](https://github.com/CardanoPress/plugin-ispo/releases), then clear your page cache
 
 = 2.0.0 =
 - Require PHP 8.2 or higher; on older PHP, ISPO stays inactive and shows an admin notice
@@ -271,6 +283,9 @@ First stable release (exact same version as 0.7.0)
 
 == Upgrade Notice ==
 Please ensure that you back up your website before upgrading or modifying any of the code.
+
+= 2.0.1 =
+Security fix. Update ISPO and clear your page cache. ISPO 2.x needs PHP 8.2+. On PHP 7.4 with ISPO below 1.11.8, look for 1.11.8 at github.com/CardanoPress/plugin-ispo/releases and install it by hand. Before Blockfrost closes, switch Chain Providers using PHP 8.2+ and CardanoPress 2.x.
 
 = 2.0.0 =
 Requires PHP 8.2 or higher; update PHP first. Update CardanoPress to 2.0.0 or higher to choose Demeter or Blockfrost as the Chain Provider before Blockfrost closes.

@@ -31,6 +31,7 @@ class Component extends AbstractComponent
 
         return $this->attributes([
             'x-data' => 'cardanoPressISPO',
+            'data-pool' => $this->application->delegationPool()['pool_id'],
             'data-ration' => $ration,
             'data-minimum' => $minAda,
             'data-maximum' => $maxAda,

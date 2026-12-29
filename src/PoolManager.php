@@ -157,11 +157,12 @@ class PoolManager
 
         foreach ((array) $application->option('settings') as $setting) {
             $poolId = $setting['pool_id'] ?? '';
-            $queryNetwork = $setting['network'] ?? 'mainnet';
 
             if (empty($poolId)) {
                 continue;
             }
+
+            $queryNetwork = Manager::getNetwork($setting);
 
             if (!Blockfrost::isReady($queryNetwork)) {
                 $poolData[$poolId] = [];

@@ -22,7 +22,9 @@ class Application extends AbstractApplication
     use Configurable;
     use Enqueueable;
     use Instantiable;
-    use Templatable;
+    use Templatable {
+        template as private renderTemplate;
+    }
 
     protected PoolManager $poolManager;
     protected Exporter $exporter;
@@ -55,6 +57,28 @@ class Application extends AbstractApplication
 
         (new Actions())->setupHooks();
         (new Shortcode())->setupHooks();
+    }
+
+    /** @param array<string, mixed> $variables */
+    public function template(string $name, array $variables = []): void
+    {
+        if (isset($variables['list']) && $this->isExtraRewards($name)) {
+            $variables['list'] = InputHelper::listNameOrItems($variables['list']);
+
+            if ('' === $variables['list']) {
+                return;
+            }
+        }
+
+        $this->renderTemplate($name, $variables);
+    }
+
+    /** The loader also finds "./part//extra-rewards", and some servers ignore capitals in file names. */
+    private function isExtraRewards(string $name): bool
+    {
+        $folders = array_diff(explode('/', strtolower($name)), ['', '.']);
+
+        return 'part/extra-rewards' === implode('/', $folders);
     }
 
     public function getTemplates(): TemplatesInterface
@@ -96,15 +120,56 @@ class Application extends AbstractApplication
         }
 
         $saved = array_filter(Manager::getPoolIDs());
-        $showcase = get_post_meta((int) get_the_ID(), Admin::OPTION_KEY . '_pool_id', true)
-            ?: array_key_first($data)
-            ?? current($saved);
-        $showcase = is_string($showcase) ? $showcase : '';
+        // The cached details can still start with a removed pool, so a saved pool goes first.
+        $showcase = $this->showcasePool($saved) ?: current($saved) ?: (string) array_key_first($data);
 
         // A failed or skipped lookup leaves no pool details, but a saved pool is still the one to show.
         $poolId = in_array($showcase, $saved, true) ? $showcase : '';
 
         return array_merge(PoolManager::DATA_STRUCTURE, ['pool_id' => $poolId], $data[$showcase] ?? []);
+    }
+
+    /**
+     * The page's Showcase Pool, or the first saved pool once that one is no longer saved.
+     * Empty for a page that never chose one, and still the removed one while no pool is saved.
+     *
+     * @param string[] $saved
+     */
+    private function showcasePool(array $saved): string
+    {
+        $showcase = get_post_meta((int) get_the_ID(), Admin::OPTION_KEY . '_pool_id', true);
+        $showcase = is_string($showcase) ? $showcase : '';
+
+        if ('' === $showcase || in_array($showcase, $saved, true)) {
+            return $showcase;
+        }
+
+        return current($saved) ?: $showcase;
+    }
+
+    /**
+     * The details of the saved pool that a page shows under this Pool ID, or null when no saved pool matches.
+     *
+     * @return ?DataStructure
+     */
+    public function savedPool(string $poolId): ?array
+    {
+        if ('' === $poolId) {
+            return null;
+        }
+
+        $data = $this->poolManager->getData();
+
+        foreach (array_filter(Manager::getPoolIDs()) as $saved) {
+            $details = array_merge(PoolManager::DATA_STRUCTURE, ['pool_id' => $saved], $data[$saved] ?? []);
+
+            // A page shows a pool saved by its hex ID under that ID until the details with its Bech32 ID are cached.
+            if ($poolId === $saved || $poolId === $details['pool_id']) {
+                return $details;
+            }
+        }
+
+        return null;
     }
 
     /** @return mixed */
@@ -123,8 +188,8 @@ class Application extends AbstractApplication
 
         if (in_array($key, array_keys($map), true)) {
             $settings = $this->admin->getOption('settings');
-            $showcase = get_post_meta((int) get_the_ID(), Admin::OPTION_KEY . '_pool_id', true);
-            $showcase = array_search($showcase, array_filter(Manager::getPoolIDs()), true);
+            $saved = array_filter(Manager::getPoolIDs());
+            $showcase = array_search($this->showcasePool($saved), $saved, true);
 
             if (false === $showcase) {
                 $showcase = 0;
